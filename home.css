@@ -3,7 +3,6 @@ header{
  --edge:clamp(20px,3.2vw,80px);
  --icon:clamp(42px,3.85vw,58px);
  --travel:0;
- --crossfade:0;
  position:fixed;
  inset:0 0 auto;
  height:var(--head);
@@ -130,26 +129,21 @@ body:has(#landing[hidden]) .negative{display:none}
 body:has(#landing:not([hidden])) .wordmark{
  font-size:clamp(38px,3.8vw,72px);
  top:calc(50% + (1 - var(--travel)) * .08em);
- transform:translate(-50%,-50%) scale(calc(1 - .52 * var(--travel)));
- opacity:calc(1 - var(--crossfade))
+ transform:translate(-50%,-50%) scale(calc(1 - .52 * var(--travel)))
 }
-.collapsed .wordmark{visibility:hidden}
 .mast .menu-lines{
- position:absolute;
- left:50%;
- transform:translateX(-50%);
- width:clamp(60px,6.4vw,108px);
- opacity:var(--crossfade);
- visibility:hidden
+ width:44px;
+ margin-left:-6px
 }
 .mast .menu-lines::before{
  content:'';
- width:100%;
- height:clamp(8px,.82vw,15px);
- border-block:2px solid;
- transform:scaleX(calc(.5 + .5 * var(--crossfade)))
+ width:29px;
+ height:7px;
+ border-block:2px solid
 }
-.collapsed .menu-lines,.morphing .menu-lines{visibility:visible}
+@media(min-width:980px){
+ .mast .menu-lines{display:none}
+}
 @media(hover:hover){
  nav .shortcuts>*:hover{text-decoration:underline;text-underline-offset:.3em;text-decoration-thickness:1px}
 }
@@ -160,16 +154,6 @@ body:has(#landing:not([hidden])) .wordmark{
 @media(width < 980px){
  header{--icon:44px}
  .mast .shortcuts{display:none}
- .mast .menu-lines{
-  position:relative;
-  left:auto;
-  transform:none;
-  width:44px;
-  opacity:1;
-  visibility:visible;
-  margin-left:-6px
- }
- .mast .menu-lines::before{width:29px;transform:none;height:7px}
  .mast .locale{margin-right:auto}
  body:has(#landing:not([hidden])) .wordmark{
   top:calc(50% + (1 - var(--travel)) * 1.15em);

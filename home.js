@@ -144,9 +144,7 @@
   const progress=home?Math.min(1,Math.max(0,scrollY/280)):0
   const travel=reduced.matches?Math.round(progress):progress
   header.classList.toggle('collapsed',travel===1)
-  header.classList.toggle('morphing',travel>.72&&travel<1)
   header.style.setProperty('--travel',travel)
-  header.style.setProperty('--crossfade',Math.max(0,(travel-.72)/.28))
   if(!home)return
   const rect=hero.getBoundingClientRect()
   hero.classList.toggle('past-title',rect.top+rect.height/2<header.offsetHeight)
