@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="ru"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex,nofollow"><title>Лента · Каталог</title><link rel="stylesheet" href="style.css?v=702b1ee6585d">
-<link rel="stylesheet" href="home.css?v=daa529ef73bc">
+<link rel="stylesheet" href="home.css?v=9d954940e39f">
 <link rel="stylesheet" href="shopping.css?v=19c533aebaf7">
 <link rel="stylesheet" href="side-menu.css?v=f4ce63fce48d">
 <link rel="stylesheet" href="footer.css?v=1ec88089b795">
@@ -32,15 +32,39 @@
 <div id="suggest" hidden></div>
 </header>
 <main id="landing">
+ <section id="campaign" aria-labelledby="season">
+  <div class="season-photos">
+   <img class="active" src="home.media/spring-summer.webp" width="1774" height="887" fetchpriority="high" alt="">
+   <img src="home.media/spring-lace.webp" width="1774" height="887" alt="">
+   <img src="home.media/summer-ribbons.webp" width="1774" height="887" alt="">
+  </div>
+  <div class="season-copy">
+   <p>Коллекция 2027</p>
+   <h1 id="season">Весна и лето</h1>
+   <a class="jump" href="#hero">Смотреть коллекцию</a>
+  </div>
+  <div class="season-controls">
+   <button id="rotateSeason" aria-label="Приостановить показ">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3v18M17 3v18"/><path d="M5 3l15 9L5 21Z"/></svg>
+   </button>
+   <button aria-pressed="true">01</button>
+   <button aria-pressed="false">02</button>
+   <button aria-pressed="false">03</button>
+  </div>
+ </section>
+ <div id="uses" class="pair-row">
+  <a href="#catalog/clothing" data-use="Отделка"><img src="home.media/cuff.webp" width="299" height="359" alt="">Для одежды</a>
+  <a href="#catalog/home" data-use="Для дома"><img src="home.media/curtain.webp" width="298" height="359" alt="">Для дома</a>
+ </div>
  <div id="hero" role="group" aria-label="Коллекции">
   <a class="catalog-entry jump" href="#stock">Смотреть каталог</a>
   <div id="satin" class="scene">
    <div class="pair-images">
-    <img src="home.media/satin.webp" alt="" decoding="async" fetchpriority="high">
-    <img src="home.media/satin.webp" alt="" decoding="async" fetchpriority="high">
+    <img src="home.media/satin.webp" alt="" decoding="async" fetchpriority="low">
+    <img src="home.media/satin.webp" alt="" decoding="async" fetchpriority="low">
    </div>
    <a class="collection" href="#catalog/satin" data-type="Ленты" data-category="1">
-    <h1>Атласные ленты</h1>
+    <h2>Атласные ленты</h2>
    </a>
   </div>
   <div id="lace" class="scene" hidden>
@@ -69,23 +93,6 @@
   <button id="rotatePairs" aria-label="Приостановить показ">
    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3v18M17 3v18"/><path d="M5 3l15 9L5 21Z"/></svg>
   </button>
- </div>
- <div id="uses" class="pair-row">
-  <a href="#catalog/clothing" data-use="Отделка"><img src="home.media/cuff.webp" width="299" height="359" alt="">Для одежды</a>
-  <a href="#catalog/home" data-use="Для дома"><img src="home.media/curtain.webp" width="298" height="359" alt="">Для дома</a>
- </div>
- <div id="categories">
-  <div class="arrangement">
-   <div id="swatchGrid" aria-hidden="true"></div>
-   <button id="pause" aria-label="Приостановить движение">
-    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3v18M17 3v18"/><path d="M5 3l15 9L5 21Z"/></svg>
-   </button>
-  </div>
-  <div class="selection">
-   <h2>Найдите свою ленту</h2>
-   <p>Выберите цвет, материал или назначение.</p>
-   <a class="jump" href="#catalog">Подобрать изделие</a>
-  </div>
  </div>
  <div id="factory">
   <div class="story">
@@ -152,9 +159,9 @@
  <p class="credit">Фото каталога — ОАО «Лента»</p>
 </footer><dialog><button id="close" aria-label="Закрыть">×</button><div id="body"></div><p role="status" id="msg"></p></dialog>
 <script src="availability.js?v=c4fb47cec41c"></script><script src="data.js?v=65f68381e2d8"></script><script src="photos.js?v=e7e666e083ea"></script><script src="details.js?v=ca885b9d2fd6"></script><script src="product.js?v=d06eb885a05f"></script><script src="checkout.js?v=b9d3b4954eea"></script><script src="languages.js?v=36641c5cc7cb"></script><script src="catalog-labels.js?v=a967ee2d4636"></script><script src="app.js?v=3e24412282ca"></script>
-<script src="home.js?v=580433ed5c83"></script>
+<script src="home.js?v=4759b1b88679"></script>
 <script src="locale.js?v=dad74eef084c"></script>
 <script src="shopping.js?v=bc1bfd6e90c2"></script>
 <script src="side-menu.js?v=aa5f29215e9e"></script>
 <script src="footer.js?v=f86e47427e43"></script>
-<script src="refresh.js?v=3cfb008a6af2" data-release="0d5b368a54b1fb26"></script></body></html>
+<script src="refresh.js?v=3cfb008a6af2" data-release="98013e51b4afa530"></script></body></html>

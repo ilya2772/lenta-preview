@@ -22,6 +22,15 @@ body:has(#landing:not([hidden])) header[data-brand-scene=""]:not(.over-season)::
 body:has(#landing:not([hidden])) header[data-brand-scene=""]:not(.over-season) nav.mast:not(:has(#search:focus)){
  filter:drop-shadow(0 0 2px #fffd) drop-shadow(0 0 5px #fff9)
 }
+header.over-season::before{
+ content:"";
+ position:absolute;
+ inset:0 0 -95%;
+ background:linear-gradient(#c0ddfaee,#c0ddfac9 32%,transparent);
+ pointer-events:none;
+ opacity:min(1,var(--travel) * 3);
+ clip-path:inset(0 0 max(0px,100% - var(--season-bottom)))
+}
 .mast{
  position:absolute;
  inset:0;
@@ -263,10 +272,95 @@ body:has(#landing:not([hidden])) .wordmark{
  .mast:has(.requests:not([hidden])) .wordmark{font-size:5.1vw}
 }
 
-/* Each diptych stays joined on the centre line, including in portrait. */
+/* Seasonal campaign and material carousel */
 html:has(#landing:not([hidden])){overscroll-behavior-y:none}
 #landing{max-width:none;padding:0}
+#campaign{
+ position:relative;
+ isolation:isolate;
+ display:flex;
+ align-items:flex-start;
+ height:max(440px,100svh);
+ padding:clamp(104px,19svh,20vw) 6vw 0;
+ color:#0b2551;
+ background:linear-gradient(#8eb9e5,#b9d8f1)
+}
+.season-photos{
+ position:absolute;
+ inset:var(--head) 0 0;
+ mask-image:linear-gradient(transparent,black 4%);
+ z-index:-1
+}
+.season-photos img{
+ position:absolute;
+ inset:0;
+ width:100%;
+ height:100%;
+ object-fit:cover;
+ object-position:72% top;
+ opacity:0
+}
+.season-photos img.active{opacity:1;z-index:1}
+@media(prefers-reduced-motion:no-preference){
+ .season-photos img{transition:opacity 0s 1.15s}
+ .season-photos img.active{transition:opacity 1.15s ease}
+}
+#campaign::after{
+ content:"";
+ position:absolute;
+ inset:auto 0 0;
+ height:140px;
+ background:linear-gradient(transparent,#05163099);
+ z-index:-1;
+ pointer-events:none
+}
+.season-controls{
+ position:absolute;
+ bottom:20px;
+ left:calc(6vw - 12px);
+ display:flex;
+ color:white;
+ text-shadow:0 1px 5px #000
+}
+.season-controls button{
+ width:44px;
+ height:44px;
+ border:0;
+ background:none;
+ padding:0;
+ font:500 14px Inter,Arial,sans-serif;
+ text-shadow:inherit;
+ display:grid;
+ place-items:center
+}
+.season-controls button:is([aria-pressed=true],:hover){
+ text-decoration:underline;
+ text-underline-offset:6px
+}
+#rotateSeason svg{filter:drop-shadow(0 1px 3px #000)}
+#campaign p{margin:0 0 1.4em;font-size:clamp(16px,1.45vw,26px);color:inherit}
+#landing #season{
+ font-size:clamp(66px,7vw,150px);
+ letter-spacing:-.05em;
+ line-height:1;
+ max-width:4.7em;
+ text-wrap:balance
+}
+#campaign .jump{margin-top:clamp(24px,3vw,60px);font-size:clamp(16px,1.55vw,28px)}
+@media(max-aspect-ratio:6/5){
+ #campaign{align-items:flex-end;padding:0 6vw max(84px,11svh);color:white}
+ .season-photos{top:112px}
+ .season-photos img{object-position:86% top}
+ #campaign::after{
+  inset:0;
+  height:auto;
+  background:linear-gradient(#daedff44,transparent 19%,transparent 35%,#041739cc);
+  z-index:-1
+ }
+ #landing #season{font-size:clamp(52px,12vw,94px)}
+}
 #hero{
+ scroll-margin-top:calc(-1 * var(--head));
  position:relative;
  isolation:isolate;
  height:max(380px,100svh);
@@ -319,7 +413,7 @@ html:has(#landing:not([hidden])){overscroll-behavior-y:none}
  letter-spacing:-.025em;
  -webkit-font-smoothing:antialiased
 }
-#satin h1{color:#fffaf3;text-shadow:0 2px 10px rgb(40 0 0 / 55%)}
+#satin h2{color:#fffaf3;text-shadow:0 2px 10px rgb(40 0 0 / 55%)}
 #lace h2{color:#25180f;text-shadow:0 1px 6px rgb(255 247 232 / 75%)}
 /* Keep the colour boundary on the seam between the two photos. */
 @media (forced-colors:none){
@@ -396,8 +490,8 @@ html:has(#landing:not([hidden])){overscroll-behavior-y:none}
 }
 .pair-picker button:is(:hover,:focus-visible,[aria-pressed=true]){opacity:1}
 #rotatePairs{right:calc(var(--pad) - 12px)}
-#rotatePairs svg{width:16px;fill:none;stroke:currentColor;stroke-width:1.75}
-#rotatePairs:not(.paused) path:last-child,#rotatePairs.paused path:first-child{display:none}
+:is(#rotateSeason,#rotatePairs) svg{width:16px;fill:none;stroke:currentColor;stroke-width:1.75}
+:is(#rotateSeason,#rotatePairs):not(.paused) path:last-child,:is(#rotateSeason,#rotatePairs).paused path:first-child{display:none}
 #hero[data-current=cord] #rotatePairs{color:#090909}
 header[data-brand-scene=satin] .wordmark{color:white}
 header[data-brand-scene=cord] .wordmark,
@@ -411,7 +505,7 @@ header[data-brand-scene=cord] .wordmark,
  .catalog-entry{bottom:calc(44px + 2.1svh);white-space:nowrap}
 }
 @media(prefers-reduced-motion:reduce){
- #hero #rotatePairs{display:none}
+ #hero #rotatePairs,#campaign #rotateSeason{display:none}
 }
 @media(orientation:portrait){
  #satin img + img{object-position:80% 50%}
@@ -465,65 +559,6 @@ header[data-brand-scene=cord] .wordmark,
 @media(hover:hover){
  .pair-row:not(:has(:focus-visible)) a:hover{background:var(--active);color:var(--active-text,inherit)}
 }
-#categories{
- display:grid;
- grid-template-columns:60% 40%;
- background:white
-}
-.arrangement{
- position:relative;
- display:grid;
- place-items:center;
- padding:max(4vw,48px) 1vw max(5vw,60px)
-}
-#swatchGrid{
- position:relative;
- width:100%;
- aspect-ratio:926/576;
- isolation:isolate
-}
-#swatchGrid span{
- position:absolute;
- background:url(home.media/assortment.webp) no-repeat;
- mix-blend-mode:multiply
-}
-#pause{
- position:absolute;
- bottom:12px;
- left:calc(var(--pad) - 12px);
- display:grid;
- place-items:center;
- width:44px;
- height:44px;
- padding:0;
- background:none;
- border:none
-}
-#pause svg{width:20px;fill:none;stroke:currentColor;stroke-width:2}
-#swatchGrid:not(.paused)+button path:last-child,.paused+button path:first-child{display:none}
-@media(prefers-reduced-motion:no-preference){
- #swatchGrid span{animation:rearrange 9s ease-in-out infinite}
- #swatchGrid span:nth-child(odd){--shift:7%}
- #swatchGrid span:nth-child(3n){--shift:0%}
- #swatchGrid.paused span{animation-play-state:paused}
-}
-@keyframes rearrange{
- 0%,24%,100%{transform:none}
- 46%,56%{transform:translate(var(--shift,-7%),10%) scale(.71)}
- 78%{transform:translateY(-5%) scale(.88)}
-}
-.selection{
- display:flex;
- flex-direction:column;
- align-items:start;
- justify-content:center;
- padding:5vw 4vw;
- background:#70001a;
- color:white
-}
-#landing .selection h2{max-width:10em;font-size:clamp(40px,4.7vw,92px)}
-.selection p{margin:1.2em 0 2em;color:inherit;font-size:clamp(16px,1.36vw,26px)}
-.selection a{font-size:clamp(18px,1.62vw,28px)}
 #factory{
  display:grid;
  grid-template-columns:repeat(2,minmax(0,1fr));
@@ -587,11 +622,7 @@ footer span{font-size:13px}
 @media(max-width:760px){
  .pair-row img{width:70%}
  .pair-row{font-size:clamp(16px,3.8vw,22px)}
- #categories,#factory{display:block}
- .selection{padding:42px var(--pad) 50px}
- .selection p{margin:.9em 0 1.65em}
- #landing .selection h2{font-size:clamp(40px,9vw,54px)}
- .arrangement{padding:32px 3vw 58px}
+ #factory{display:block}
  .story{padding:32px var(--pad) 38px;background:#d9b8b8}
  .story p{font-size:17px;margin:1em 0 1.4em}
  .story-photos{padding:32px 0}
@@ -602,7 +633,4 @@ footer span{font-size:13px}
 }
 @media(prefers-reduced-motion:reduce),(max-height:600px){
  .story{position:static}
-}
-@media(prefers-reduced-motion:reduce){
- #pause{display:none}
 }

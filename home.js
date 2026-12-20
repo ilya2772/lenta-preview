@@ -8,9 +8,9 @@
   'Оптовикам':['Аптавікам','Wholesale'],
   'Атласные ленты':['Атласныя стужкі','Satin ribbons'],
   'Для одежды':['Для адзення','For clothing'],
-  'Найдите свою ленту':['Знайдзіце сваю стужку','Find your ribbon'],
-  'Выберите цвет, материал или назначение.':['Выберыце колер, матэрыял або прызначэнне.','Choose a colour, material or use.'],
-  'Подобрать изделие':['Падабраць выраб','Find a product'],
+  'Коллекция 2027':['Калекцыя 2027','Collection 2027'],
+  'Весна и лето':['Вясна і лета','Spring and summer'],
+  'Смотреть коллекцию':['Глядзець калекцыю','View collection'],
   'Приостановить движение':['Прыпыніць рух','Pause motion'],
   'Продолжить движение':['Аднавіць рух','Resume motion'],
   '«Лента» — лауреат Interfabric Award 2026':['«Лента» — лаўрэат Interfabric Award 2026','Lenta wins the Interfabric Award 2026'],
@@ -25,32 +25,6 @@
   for(const type of ['pointerup','pointercancel','lostpointercapture']){
    link.addEventListener(type,()=>link.classList.remove('touching'))
   }
- }
-
- // Row boundaries and individual swatch edges in the 926 × 576 photo sheet.
- const grid=$('swatchGrid')
- const swatches=[
-  [0,212,[0,218,404,579,756,926]],
-  [212,392,[0,218,389,565,748,926]],
-  [392,576,[0,188,394,581,734,926]]
- ]
- for(const [top,bottom,edges] of swatches){
-  for(let i=1;i<edges.length;i++){
-   const left=edges[i-1],w=edges[i]-left,h=bottom-top
-   const tile=document.createElement('span')
-   Object.assign(tile.style,{
-    left:left/926*100+'%',top:top/576*100+'%',
-    width:w/926*100+'%',height:h/576*100+'%',
-    backgroundSize:92600/w+'% '+57600/h+'%',
-    backgroundPosition:left/(926-w)*100+'% '+top/(576-h)*100+'%',
-    animationDelay:-(grid.childElementCount*2.7%9)+'s'
-   })
-   grid.append(tile)
-  }
- }
- $('pause').onclick=()=>{
-  const paused=grid.classList.toggle('paused')
-  $('pause').setAttribute('aria-label',paused?'Продолжить движение':'Приостановить движение')
  }
 
  const header=document.querySelector('header')
@@ -106,6 +80,39 @@
  })
  document.addEventListener('visibilitychange',syncLoom)
 
+ const campaign=$('campaign')
+ const photos=[...campaign.querySelectorAll('.season-photos img')]
+ const photoButtons=[...campaign.querySelectorAll('[aria-pressed]')]
+ const rotateSeason=$('rotateSeason')
+ const captions=campaign.querySelectorAll('.season-copy>*,.season-controls')
+ let photo=0,seasonTimer,seasonPaused=false,seasonVisible=false
+ function scheduleSeason(){
+  clearTimeout(seasonTimer)
+  if(!seasonVisible||seasonPaused||reduced.matches||document.hidden)return
+  seasonTimer=setTimeout(()=>showPhoto((photo+1)%photos.length),6000)
+ }
+ function showPhoto(index){
+  photo=index
+  photos.forEach((img,i)=>{
+   img.classList.toggle('active',i===photo)
+   photoButtons[i].setAttribute('aria-pressed',i===photo)
+  })
+  scheduleSeason()
+ }
+ photoButtons.forEach((button,i)=>button.onclick=()=>showPhoto(i))
+ rotateSeason.onclick=()=>{
+  seasonPaused=!seasonPaused
+  rotateSeason.classList.toggle('paused',seasonPaused)
+  rotateSeason.setAttribute('aria-label',seasonPaused?'Продолжить показ':'Приостановить показ')
+  scheduleSeason()
+ }
+ new IntersectionObserver(([entry])=>{
+  seasonVisible=entry.intersectionRatio>=.45
+  scheduleSeason()
+ },{threshold:.45}).observe(campaign)
+ reduced.addEventListener('change',scheduleSeason)
+ document.addEventListener('visibilitychange',scheduleSeason)
+
  const hero=$('hero')
  const scenes=[...hero.querySelectorAll('.scene')]
  const controls=[...hero.querySelectorAll('[aria-controls]')]
@@ -117,11 +124,17 @@
  const ready=scenes.map(scene=>Promise.all([...scene.querySelectorAll('img')].map(img=>img.decode()))
   .then(()=>true,()=>false))
 
+ let pairsVisible=false
+ new IntersectionObserver(([entry])=>{
+  pairsVisible=entry.intersectionRatio>=.45
+  schedule()
+ },{threshold:.45}).observe(hero)
+
  function schedule(delay=interval){
   clearTimeout(timer)
-  if(paused||reduced.matches||document.hidden||$('landing').hidden)return
+  if(!pairsVisible||paused||reduced.matches||document.hidden||$('landing').hidden)return
   timer=setTimeout(()=>{
-   if(scrollY>0||document.querySelector('dialog[open]')||
+   if(document.querySelector('dialog[open]')||
       hero.querySelector('.collection:focus,.pair-picker :focus-visible'))schedule()
    else selectPair((current+1)%scenes.length)
   },delay)
@@ -177,16 +190,34 @@
   const travel=reduced.matches?Math.round(progress):progress
   header.classList.toggle('collapsed',travel===1)
   header.style.setProperty('--travel',travel)
+  const seasonBottom=home?campaign.getBoundingClientRect().bottom:0
+  header.classList.toggle('over-season',seasonBottom>0)
+  if(!home){
+   header.dataset.brandScene=''
+   return
+  }
   const rect=hero.getBoundingClientRect()
-  // The wordmark changes as a whole, independently of the two navigation halves.
-  header.dataset.brandScene=home&&rect.bottom>header.offsetHeight/2?hero.dataset.current:''
-  if(!home)return
-  hero.classList.toggle('past-title',rect.top+rect.height/2<header.offsetHeight)
-  header.style.setProperty('--paper-start',Math.max(0,rect.bottom)+'px')
+  const height=header.offsetHeight
+  if(seasonBottom>0){
+   header.style.setProperty('--season-bottom',seasonBottom+'px')
+   for(const caption of captions){
+    const opacity=Math.min(1,Math.max(0,(caption.getBoundingClientRect().top-height)/60))
+    caption.style.opacity=opacity
+    caption.style.visibility=opacity?'visible':'hidden'
+   }
+  }
   const scene=hero.dataset.current
+  const onPair=rect.top<=height/2&&rect.bottom>height/2
+  header.dataset.brandScene=onPair?scene:''
+  hero.classList.toggle('past-title',rect.top+rect.height/2<height)
+  // White behind the fixed navigation, except over the campaign sky and the visible pair.
+  const top=Math.max(0,rect.top)
+  const bottom=Math.max(0,rect.bottom)
+  header.style.setProperty('--pair-top',top+'px')
+  header.style.setProperty('--pair-bottom',bottom+'px')
   const edge=scene==='cord'?'50%':'100%'
-  negative.style.clipPath=scene==='lace'?'inset(100%)':
-   `polygon(0 0,${edge} 0,${edge} var(--paper-start),0 var(--paper-start))`
+  negative.style.clipPath=scene==='lace'||top>=height||bottom===0?'inset(100%)':
+   `polygon(0 ${top}px,${edge} ${top}px,${edge} ${bottom}px,0 ${bottom}px)`
  }
  addEventListener('scroll',updateHeader,{passive:true})
  addEventListener('resize',updateHeader)
