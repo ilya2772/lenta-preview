@@ -297,3 +297,22 @@ body>*:not(#paper){display:none!important}
 }
 .photo-note{margin-top:8px;text-align:center;font-size:13px;color:#625f5a}
 .photo-note button{padding:4px 6px;text-decoration:underline;text-underline-offset:3px}
+
+.tiles .product{container-type:inline-size;overflow-wrap:anywhere}
+.specs{
+ display:grid;
+ grid-template-columns:minmax(0,1.6fr) repeat(2,minmax(0,1fr));
+ gap:10px 6px;
+ margin:14px 0 4px;
+ font-size:14px;
+ font-variant-numeric:tabular-nums
+}
+.specs dt{font-size:11px;letter-spacing:.025em;text-transform:uppercase;color:#686868}
+.specs dd{margin:5px 0 0}
+.specs:has(> :nth-child(4)){grid-template-columns:repeat(2,minmax(0,1fr))}
+@container (max-width:220px){
+ .specs{font-size:13px;grid-template-columns:repeat(2,minmax(0,1fr));margin-top:10px}
+ .specs>div:first-child{grid-column:1/-1}
+ .specs dt{font-size:10px}
+ .specs dd{margin-top:2px}
+}

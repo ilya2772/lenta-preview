@@ -27,8 +27,25 @@ for(const option of document.querySelectorAll('#cat option,#type option,#use opt
 }
 let page=0,cart=[],saved=null
 const sizeText=x=>x.size||'Размер неизвестен'
-const info=x=>'<b>'+esc(title(x.name))+'</b><span class="meta">Арт. '+esc(x.art)+' · Рис. '+esc(x.fig)+'</span>'+
- (x.review?'<em>Сверить · '+(x.code?'код '+esc(x.code):'ID '+esc(x.id.slice(0,8)))+'</em>':'')
+const reviewNote=x=>x.review?'<em>Сверить · '+(x.code?'код '+esc(x.code):'ID '+esc(x.id.slice(0,8)))+'</em>':''
+const info=x=>'<b>'+esc(title(x.name))+'</b><span class="meta">Арт. '+esc(x.art)+' · Рис. '+esc(x.fig)+'</span>'+reviewNote(x)
+
+function tileCaption(x){
+ const fields=[['Артикул',x.art],['Рисунок',x.fig]]
+ // Размеры в данных и фильтрах остаются в сантиметрах.
+ const parts=[...x.size.matchAll(/N(\d+)|(Ширина|Длина|Высота|Диаметр): ([\d ,]+) см\./g)]
+ if(parts.length&&parts.map(m=>m[0]).join(' ')===x.size){
+  for(const [,number,label,raw] of parts){
+   if(number)fields.push(['Номер',number])
+   else if(label==='Ширина'){
+    const mm=Number((decimal(raw)*10).toFixed(2))
+    fields.push([label,String(mm).replace('.',',')+' мм'])
+   }else fields.push([label,raw.replace(/,00$/,'')+' см'])
+  }
+ }else fields.push(['Размер',x.size])
+ return '<b>'+esc(title(x.name))+'</b><dl class="specs">'+fields.map(([label,value])=>
+  '<div><dt>'+label+'</dt><dd>'+esc(value||'—')+'</dd></div>').join('')+'</dl>'+reviewNote(x)
+}
 const readPref=(k,d)=>{try{return JSON.parse(localStorage.getItem('catalog.'+k))??d}catch{return d}}
 const writePref=(k,v)=>{try{localStorage.setItem('catalog.'+k,JSON.stringify(v))}catch{}}
 let currency=readPref('currency','BYN')
@@ -188,7 +205,8 @@ function render(hints=false){
  $('more').textContent='Показать ещё · '+Math.min(36,rows.length-shown.length)
  const list=$('list')
  list.className=mode
- list.innerHTML=shown.map(x=>'<div class="piece"><a class="product" href="#product/'+x.id+'">'+photo(x)+'<span>'+info(x)+'</span><span class="meta">'+esc(sizeText(x))+'</span></a>'+
+ list.innerHTML=shown.map(x=>'<div class="piece"><a class="product" href="#product/'+x.id+'">'+photo(x)+
+ (mode==='tiles'?tileCaption(x):'<span>'+info(x)+'</span><span class="meta">'+esc(sizeText(x))+'</span>')+'</a>'+
  (mode==='bulk'?'<div class="pick"></div>':'<button class="heart" aria-label="Избранное" aria-pressed="'+liked.has(x.id)+'">'+(liked.has(x.id)?'♥':'♡')+'</button>')+'</div>').join('')||
  (catalogRange==='#stock'&&!demoStock&&!stockFresh?
  '<div><p>Данные о наличии временно недоступны. Можно посмотреть весь ассортимент или оставить заявку.</p><a class="primary" href="#catalog">Все изделия</a></div>':
