@@ -184,7 +184,7 @@ header:has(#currencyButton[aria-expanded=true]) .currency::after{
 .wordmark svg{position:absolute;width:78%;left:17%;top:.9em}
 body:has(#landing:not([hidden])) .wordmark{
  font-size:clamp(38px,3.8vw,72px);
- top:calc(50% + (1 - var(--travel)) * .04em);
+ top:calc(50% + (1 - var(--travel)) * .26em);
  transform:translate(-50%,-50%) scale(calc(1 - .52 * var(--travel)))
 }
 .mast .menu-lines{
@@ -228,7 +228,7 @@ body:has(#landing:not([hidden])) .wordmark{
  .mast .saved-items{order:2}
  .mast .bag{order:3}
  body:has(#landing:not([hidden])) .wordmark{
-  top:calc(50% + (1 - var(--travel)) * 1.15em);
+  top:calc(50% + (1 - var(--travel)) * 1.35em);
   font-size:clamp(30px,8.5vw,56px)
  }
 }

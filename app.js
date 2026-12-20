@@ -113,7 +113,6 @@ const inStock=new Set(demoStock
  : stockFresh?window.AVAILABILITY.ids:[])
 const stock=DATA.filter(x=>inStock.has(x.id))
 const stamp=document.querySelector('#catalog .top small')
-const catalogDate=stamp.textContent
 const checkedLabel=checkedAt?new Date(checkedAt).toLocaleString('ru-RU',{
  timeZone:'Europe/Minsk',day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'
 }):''
@@ -137,8 +136,8 @@ function render(hints=false){
  $('heading').textContent=q?'Результаты поиска':t||'Все изделия'
  const range=ranges[catalogRange]||DATA
  if(range!==DATA)$('heading').textContent=rangeTitles[catalogRange]
- stamp.hidden=range!==DATA&&demoStock
- stamp.textContent=stamp.hidden?'':range===DATA?catalogDate:stockFresh?'Проверено · '+checkedLabel:'Наличие не подтверждено'
+ stamp.hidden=range===DATA||demoStock
+ stamp.textContent=stamp.hidden?'':stockFresh?'Проверено · '+checkedLabel:'Наличие не подтверждено'
  const categories=window.catalogCategories?.filter(t,c,u,term,code,range)
  const subset=(categories||range).filter(x=>!t||x.type===t)
  for(const opt of $('axis').options)opt.disabled=!subset.some(x=>Number.isFinite(measure(x,opt.value)))
