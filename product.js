@@ -35,7 +35,7 @@ function productPage(x){
  const extra=DATA.filter(y=>y.type!==x.type&&PHOTOS[y.id]&&y.uses.some(u=>x.uses.includes(u)))
  const strip=(name,rows)=>rows.length?'<h2>'+name+'</h2><div class="strip">'+rows.slice(0,4).map(y=>'<a href="#product/'+y.id+'">'+photo(y)+info(y)+'</a>').join('')+'</div>':''
  const foldout=(name,value)=>value?'<details><summary>'+name+'</summary><p>'+esc(value)+'</p></details>':''
- $('item').innerHTML=`<div class="crumb"><a href="#home">Главная</a>　/　<a href="#catalog">Каталог</a>　/　<button id="family">${esc(x.type)}</button></div>
+ $('item').innerHTML=`<div class="crumb"><a href="#home">Главная</a>　/　<a href="${catalogRange||'#catalog'}">${rangeTitles[catalogRange]||'Каталог'}</a>　/　<button id="family">${esc(x.type)}</button></div>
  <div class="spread"><div class="gallery">${files.length?`<button id="enlarge" aria-label="Увеличить"><img id="big" src="photos/${files[0]}" alt="${esc(title(x.name)).replaceAll('"','&quot;')}"></button><div class="thumbs">${files.map((f,i)=>'<button aria-label="Фото '+(i+1)+'"><img alt="" src="photos/'+f+'"></button>').join('')}</div>`:'Фотография пока недоступна'}</div>
  <div class="buy"><button id="like" aria-label="Избранное"></button><h1>${esc(title(x.name))}</h1>
  <p>Арт. ${esc(x.art)}　·　Рис. ${esc(x.fig)}<br>${esc(sizeText(x))}</p>
@@ -69,7 +69,7 @@ function productPage(x){
   }
  }
  $('viewCart').onclick=openCart
- $('put').textContent='Уточнить у менеджера'
+ $('put').textContent='Добавить в заявку'
  $('put').onclick=()=>addOptions(id,[[-1,0]])
  if(!options.length)return
  const colors=[...new Map(options.map(([,v])=>[v.ColorID,v])).values()]

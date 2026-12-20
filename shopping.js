@@ -96,7 +96,7 @@
     update()
    }else{
     button.classList.add('inquiry')
-    line.textContent='Уточнить у менеджера'
+    line.textContent='Под заказ'
    }
    button.onclick=()=>{
     if(cart.some(row=>row.id===id)){
@@ -143,7 +143,7 @@
     <label>Количество упаковок ${qty()}</label>
     <p role="alert"></p>
     <button class="primary">Добавить в корзину</button>
-    <button class="shopLink">Уточнить у менеджера</button>
+    <button class="shopLink">Задать вопрос</button>
    </div></div>`)
   modal.classList.add('drawer')
   const picker=$('optionPicker'),input=picker.querySelector('input[type=number]')
@@ -166,7 +166,7 @@
    <a href="#product/${x.id}">${photo(x)}${info(x)}<span class="meta">${esc(sizeText(x))}</span></a>
    <button class="heartMark" aria-label="Удалить из избранного" aria-pressed="true" data-unlike="${x.id}"></button>
    <p>${cost}</p>
-   <button class="chooseOption" data-choose="${x.id}">${options.length?'Выбрать вариант':'Уточнить у менеджера'}</button>
+   <button class="chooseOption" data-choose="${x.id}">${options.length?'Выбрать вариант':'Добавить в заявку'}</button>
   </li>`
  }
  window.showFavorites=()=>{

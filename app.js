@@ -76,7 +76,7 @@ function suggestions(rows){
  ;[...box.children].forEach((btn,i)=>btn.onclick=()=>{
   box.hidden=true
   if(has){remember();detail(rows[i])}
-  else{$('search').value=recent[i];location.hash='catalog';page=0;render()}
+  else{$('search').value=recent[i];if(!ranges[location.hash])location.hash='catalog';page=0;render()}
  })
 }
 document.addEventListener('pointerdown',e=>{if(!e.target.closest('#suggest,.find'))$('suggest').hidden=true})
@@ -89,12 +89,30 @@ $('search').onkeydown=e=>{
 }
 $('search').onfocus=()=>{if(!$('search').value)suggestions([])}
 const collator=new Intl.Collator('ru',{numeric:true})
+// Демо: доступность варианта покупки, не фактический остаток склада.
+const stock=DATA.filter(x=>productOptions(x).length)
+const inStock=new Set(stock.map(x=>x.id))
+const custom=DATA.filter(x=>!inStock.has(x.id))
+const ranges={'#stock':stock,'#custom':custom}
+let catalogRange=''
+const rangeTitles={'#stock':'В наличии','#custom':'Под заказ'}
+function setRange(hash){
+ if(catalogRange===hash)return
+ catalogRange=hash
+ const items=ranges[hash]
+ for(const [id,field] of [['type','type'],['cat','cats'],['use','uses']]){
+  const values=items&&new Set(items.flatMap(x=>x[field]))
+  for(const opt of $(id).options)opt.hidden=!!(values&&opt.value&&!values.has(opt.value))
+ }
+}
 function render(hints=false){
  const [q,t,u,c,s,a,upper]=filters.map(k=>$(k).value.trim()),term=searchText(q).trim(),code=fold(q)
  const ranks=new Map()
  $('heading').textContent=q?'Результаты поиска':t||'Все изделия'
- const categories=window.catalogCategories?.filter(t,c,u,term,code)
- const subset=(categories||DATA).filter(x=>!t||x.type===t)
+ const range=ranges[catalogRange]||DATA
+ if(range!==DATA)$('heading').textContent=rangeTitles[catalogRange]
+ const categories=window.catalogCategories?.filter(t,c,u,term,code,range)
+ const subset=(categories||range).filter(x=>!t||x.type===t)
  for(const opt of $('axis').options)opt.disabled=!subset.some(x=>Number.isFinite(measure(x,opt.value)))
  const available=[...$('axis').options].find(o=>!o.disabled)
  $('axis').disabled=$('size').disabled=$('upper').disabled=!available
@@ -221,9 +239,9 @@ const error='Введите целое число упаковок от 1 до 9
 function detail(x){
  show(photo(x)+'<small>'+esc(x.type)+'</small><h2>'+esc(title(x.name))+'</h2><p>Арт. '+esc(x.art)+' · Рис. '+esc(x.fig)+'<br>'+esc(sizeText(x))+'<br>GoodID '+esc(x.id)+'</p>'+
  '<details><summary>Исходные разделы · '+x.paths.length+'</summary>'+x.paths.map(p=>'<p>'+esc(p)+'</p>').join('')+'</details>'+
- (x.review?'<p class="warn">Нужна сверка. Совпадают артикул, рисунок и размер. Код формы заказа '+esc(x.code||'неизвестен')+'.</p>':
+ (catalogRange==='#custom'?'<p>Под заказ</p>':x.review?'<p class="warn">Нужна сверка. Совпадают артикул, рисунок и размер. Код формы заказа '+esc(x.code||'неизвестен')+'.</p>':
  '<h3>Демо · Тестовые упаковки</h3><p>Шаг — 1 упаковка. Наличие и условия уточнит менеджер.</p>'+variants.map((v,i)=>'<div class="line"><b>'+v+'</b>'+qty()+'<button class="primary add">Добавить</button></div>').join(''))+
- '<p><a class="full" href="#product/'+x.id+'">Подробнее о товаре ↗</a></p><div class="actions"><button id="ask">Уточнить у менеджера</button><button id="go">В корзину →</button></div>')
+ '<p><a class="full" href="#product/'+x.id+'">Подробнее о товаре ↗</a></p><div class="actions"><button id="ask">'+(catalogRange==='#custom'?'Добавить в заявку':'Задать вопрос')+'</button><button id="go">В корзину →</button></div>')
  modal.classList.add('drawer')
  function add(v,n){
   const row=cart.find(r=>r.id===x.id&&r.v===v)
@@ -257,7 +275,7 @@ function route(){
   return
  }
  const collection=collectionsByHash.get(hash)
- const shop=hash==='#catalog'||hash==='#order'||!!collection
+ const shop=hash==='#catalog'||hash==='#order'||!!collection||!!ranges[hash]
  const product=lookup.get(hash.split('#product/')[1])
  const returning=!$('item').hidden
  $('item').hidden=!product
@@ -272,8 +290,21 @@ function route(){
  $('landing').hidden=shop
  $('shop').hidden=!shop
  document.title=shop?'Лента · Каталог':'Лента · Текстильная фабрика'
- if(!shop||hash==='#order'){document.querySelector('aside').classList.remove('open');reset();$('suggest').hidden=true}
- if(hash==='#order'){mode='bulk';render();$('search').focus()}
+ if(!shop||hash==='#order'){
+  setRange('')
+  document.querySelector('aside').classList.remove('open')
+  if(hash==='#order')mode='bulk'
+  reset()
+  $('suggest').hidden=true
+  if(hash==='#order')$('search').focus()
+ }else if(ranges[hash]&&(!returning||catalogRange!==hash)){
+  setRange(hash)
+  mode=readPref('view','tiles')
+  reset()
+ }else if(!ranges[hash]&&catalogRange){
+  setRange('')
+  render()
+ }
  if(collection&&!returning)selectCollection(collection.type,collection.use,collection.category)
  const target=shop?null:document.getElementById(hash.slice(1))
  if(returning&&shop&&hash!=='#order')window.scrollTo(0,catalogY)
@@ -340,6 +371,6 @@ $('menu').onclick=()=>{
  }
 }
 $('search').addEventListener('input',()=>{
- if(location.hash!=='#catalog')location.hash='catalog'
+ if(!ranges[location.hash]&&location.hash!=='#catalog')location.hash='catalog'
  window.scrollTo(0,0)
 })
