@@ -188,14 +188,28 @@ function render(hints=false){
  $('more').textContent='Показать ещё · '+Math.min(36,rows.length-shown.length)
  const list=$('list')
  list.className=mode
- list.innerHTML=shown.map(x=>'<div class="piece"><button class="product">'+photo(x)+'<span>'+info(x)+'</span><span class="meta">'+esc(sizeText(x))+'</span></button>'+
+ list.innerHTML=shown.map(x=>'<div class="piece"><a class="product" href="#product/'+x.id+'">'+photo(x)+'<span>'+info(x)+'</span><span class="meta">'+esc(sizeText(x))+'</span></a>'+
  (mode==='bulk'?'<div class="pick"></div>':'<button class="heart" aria-label="Избранное" aria-pressed="'+liked.has(x.id)+'">'+(liked.has(x.id)?'♥':'♡')+'</button>')+'</div>').join('')||
  (catalogRange==='#stock'&&!demoStock&&!stockFresh?
  '<div><p>Данные о наличии временно недоступны. Можно посмотреть весь ассортимент или оставить заявку.</p><a class="primary" href="#catalog">Все изделия</a></div>':
  '<h2>Нет изделий</h2><p>'+(c==='68'?'Этот раздел пуст.':'Измените условия поиска или сбросьте фильтры.')+'</p><button id="reset">Показать всё</button>')
  list.querySelectorAll('.piece').forEach((el,i)=>{
   const x=shown[i],heart=el.querySelector('.heart'),pick=el.querySelector('.pick')
-  el.querySelector('.product').onclick=()=>{remember();detail(x)}
+  const link=el.querySelector('.product')
+  link.onclick=remember
+  const alternate=DETAILS[x.id]?.gallery.find(file=>file!==PHOTOS[x.id])
+  if(alternate&&PHOTOS[x.id]){
+   const sample=link.querySelector('.sample')
+   sample.onpointerenter=event=>{
+    if(event.pointerType!=='mouse'||sample.querySelector('.alternate'))return
+    const img=new Image()
+    img.alt=''
+    img.className='alternate'
+    img.onload=()=>img.classList.add('ready')
+    img.src='photos/'+alternate
+    sample.append(img)
+   }
+  }
   if(heart)heart.onclick=()=>{liked.has(x.id)?liked.delete(x.id):liked.add(x.id);writePref('likes',[...liked]);render()}
   if(pick)orderPicker(pick,x)
  })

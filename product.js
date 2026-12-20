@@ -67,7 +67,8 @@ function productPage(x){
  const strip=(name,rows)=>rows.length?'<h2>'+name+'</h2><div class="strip">'+rows.slice(0,4).map(y=>'<a href="#product/'+y.id+'">'+photo(y)+info(y)+'</a>').join('')+'</div>':''
  const foldout=(name,value)=>value?'<details><summary>'+name+'</summary><p>'+esc(value)+'</p></details>':''
  $('item').innerHTML=`<div class="crumb"><a href="#home">Главная</a>　/　<a href="${catalogRange||'#catalog'}">${rangeTitles[catalogRange]||'Каталог'}</a>　/　<button id="family">${esc(x.type)}</button></div>
- <div class="spread"><div class="gallery">${files.length?`<button id="enlarge" aria-label="Увеличить"><img id="big" src="photos/${files[0]}" alt="${esc(title(x.name)).replaceAll('"','&quot;')}"></button><div class="thumbs">${files.map((f,i)=>'<button aria-label="Фото '+(i+1)+'"><img alt="" src="photos/'+f+'"></button>').join('')}</div>`:'Фотография пока недоступна'}</div>
+ <div class="spread"><div class="gallery">${files.length?`<div class="gallery-photo"><button id="enlarge" aria-label="Увеличить"><img id="big" src="photos/${files[0]}" alt="${esc(title(x.name)).replaceAll('"','&quot;')}"></button>
+ ${files.length>1?'<button class="gallery-step prev" aria-label="Назад">‹</button><button class="gallery-step next" aria-label="Вперёд">›</button>':''}</div><div class="thumbs">${files.map((f,i)=>'<button aria-label="Фото '+(i+1)+'"><img alt="" src="photos/'+f+'"></button>').join('')}</div>`:'Фотография пока недоступна'}</div>
  <div class="buy"><button id="like" aria-label="Избранное"></button><h1>${esc(title(x.name))}</h1>
  <p>Арт. ${esc(x.art)}　·　Рис. ${esc(x.fig)}<br>${esc(sizeText(x))}</p>
  <div id="options"></div><div class="orderline"><button class="primary" id="put"></button><button id="viewCart">Корзина ↗</button></div>
@@ -93,6 +94,10 @@ function productPage(x){
    el.ontouchend=e=>{const delta=start-e.changedTouches[0].clientX;if(Math.abs(delta)>45)select(current+Math.sign(delta))}
   }
   select(0);swipe($('big'))
+  if(files.length>1){
+   document.querySelector('.gallery-step.prev').onclick=()=>select(current-1)
+   document.querySelector('.gallery-step.next').onclick=()=>select(current+1)
+  }
   $('enlarge').onclick=()=>{
    show('<img id="zoom" src="photos/'+files[current]+'" alt="Увеличенная фотография"><button id="left">← Назад</button> <button id="right">Вперёд →</button>')
    select(current);swipe($('zoom'))
