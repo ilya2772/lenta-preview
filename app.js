@@ -31,6 +31,20 @@ const info=x=>'<b>'+esc(title(x.name))+'</b><span class="meta">Арт. '+esc(x.a
  (x.review?'<em>Сверить · '+(x.code?'код '+esc(x.code):'ID '+esc(x.id.slice(0,8)))+'</em>':'')
 const readPref=(k,d)=>{try{return JSON.parse(localStorage.getItem('catalog.'+k))??d}catch{return d}}
 const writePref=(k,v)=>{try{localStorage.setItem('catalog.'+k,JSON.stringify(v))}catch{}}
+let currency=readPref('currency','BYN')
+if(!Object.hasOwn(exchangeRates,currency))currency='BYN'
+$('currency').value=currency
+$('currencyCode').textContent=currency
+$('currency').onchange=()=>{
+ currency=$('currency').value
+ writePref('currency',currency)
+ $('currencyCode').textContent=currency
+ for(const el of document.querySelectorAll('[data-byn]')){
+  const amount=currencyText(Number(el.dataset.byn),el.dataset.format)
+  if(el.tagName==='OPTION')el.textContent=el.dataset.variantLabel+' · '+amount
+  else el.textContent=amount
+ }
+}
 let mode=readPref('view','tiles'), onlyLiked=false, recent=readPref('history',[])
 const liked=new Set(readPref('likes',[])), selected=new Map()
 const palette=Object.fromEntries(Object.entries(DETAILS).map(([id,d])=>[id,Object.values(d.variants).map(v=>({code:v.ColorName+" "+v.ColorID}))])) // GoodID -> verified [{code,group,hex}]
@@ -370,7 +384,7 @@ function materials(){
  input.focus()
 }
 const links=[...$('links').children]
-;[()=>choices(),()=>choices(true),materials].forEach((fn,i)=>links[i].onclick=fn)
+;[()=>choices(),()=>choices(true)].forEach((fn,i)=>links[i].onclick=fn)
 $('menu').onclick=()=>{
  show('<h2>Меню</h2><div id="types"></div>')
  for(const link of links){

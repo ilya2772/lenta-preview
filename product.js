@@ -96,7 +96,7 @@ function productPage(x){
  const pack=$('pack')
  pack.onchange=()=>{
   const v=d.variants[pack.value],price=decimal(v.price)
-  $('price').textContent=price>0?price.toLocaleString('ru',{minimumFractionDigits:2,maximumFractionDigits:4})+' BYN / упаковка':'Цена по запросу'
+  $('price').innerHTML=price>0?money(price*100,'unit')+' / упаковка':'Цена по запросу'
  }
  ;[...box.children].forEach((btn,i)=>btn.onclick=()=>{
   const color=colors[i];$('feedback').textContent=''

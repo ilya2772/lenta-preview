@@ -66,9 +66,8 @@
  // focus outlines, search field and popover exist once, on the real nav.
  function copyInk(){
   const ink=nav.cloneNode(true)
-  ink.querySelectorAll('input,select').forEach(el=>el.remove())
+  ink.querySelectorAll('input,select,.wordmark').forEach(el=>el.remove())
   ink.querySelectorAll('[id]').forEach(el=>el.removeAttribute('id'))
-  ink.querySelector('.brand').classList.remove('brand')
   for(const control of ink.querySelectorAll('a,button,label')){
    const span=document.createElement('span')
    span.className=control.className
@@ -82,31 +81,6 @@
  copyInk()
 
  const reduced=matchMedia('(prefers-reduced-motion: reduce)')
- const loom=$('loom'),loomToggle=$('loomToggle')
- let loomVisible=false,loomEnabled=!reduced.matches
- function syncLoom(){
-  if(loomEnabled&&loomVisible&&!document.hidden)loom.play().catch(()=>{})
-  else loom.pause()
- }
- function loomState(){
-  loomToggle.classList.toggle('playing',!loom.paused)
-  loomToggle.setAttribute('aria-label',loom.paused?'Продолжить движение':'Приостановить движение')
- }
- loom.onplay=loom.onpause=loomState
- loomToggle.onclick=()=>{
-  loomEnabled=loom.paused
-  syncLoom()
- }
- new IntersectionObserver(([entry])=>{
-  loomVisible=entry.isIntersecting
-  syncLoom()
- }).observe(loom)
- reduced.addEventListener('change',()=>{
-  loomEnabled=!reduced.matches
-  syncLoom()
- })
- document.addEventListener('visibilitychange',syncLoom)
-
  const hero=$('hero')
  const scenes=[...hero.querySelectorAll('.scene')]
  const controls=[...hero.querySelectorAll('[aria-controls]')]
@@ -178,12 +152,13 @@
   const travel=reduced.matches?Math.round(progress):progress
   header.classList.toggle('collapsed',travel===1)
   header.style.setProperty('--travel',travel)
-  if(!home)return
   const rect=hero.getBoundingClientRect()
+  // The wordmark changes as a whole, independently of the two navigation halves.
+  header.dataset.brandScene=home&&rect.bottom>header.offsetHeight/2?hero.dataset.current:''
+  if(!home)return
   hero.classList.toggle('past-title',rect.top+rect.height/2<header.offsetHeight)
   header.style.setProperty('--paper-start',Math.max(0,rect.bottom)+'px')
   const scene=hero.dataset.current
-  // The mobile wordmark extends below the navigation row.
   const edge=scene==='cord'?'50%':'100%'
   negative.style.clipPath=scene==='lace'?'inset(100%)':
    `polygon(0 0,${edge} 0,${edge} var(--paper-start),0 var(--paper-start))`

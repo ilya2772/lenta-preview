@@ -82,7 +82,12 @@
     select.setAttribute('aria-label','Цвет и фасовка')
     for(const [key,v] of options){
      const rate=price({id,v:key})
-     select.add(new Option(labelVariant(v)+(rate?' · '+money(rate/100):' · По запросу'),key))
+     const option=new Option(labelVariant(v)+' · '+(rate?currencyText(rate/10000):'По запросу'),key)
+     if(rate){
+      option.dataset.byn=rate/10000
+      option.dataset.variantLabel=labelVariant(v)
+     }
+     select.add(option)
     }
     if(choices.has(id))select.value=choices.get(id)
     const update=()=>{
@@ -161,7 +166,7 @@
   const options=productOptions(x)
   const rates=options.map(([v])=>price({id:x.id,v})).filter(Boolean)
   const low=Math.min(...rates),high=Math.max(...rates)
-  const cost=rates.length?(low===high?'':moneyNumber(low/100)+'–')+money(high/100)+' <span>/ уп.</span>':'Цена по запросу'
+  const cost=rates.length?(low===high?'':money(low/100,'number')+'–')+money(high/100)+' <span>/ уп.</span>':'Цена по запросу'
   return `<li>
    <a href="#product/${x.id}">${photo(x)}${info(x)}<span class="meta">${esc(sizeText(x))}</span></a>
    <button class="heartMark" aria-label="Удалить из избранного" aria-pressed="true" data-unlike="${x.id}"></button>

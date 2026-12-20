@@ -4,8 +4,16 @@ function price(r){
  const n=decimal(real(r)?.price||'')
  return n>0?Math.round(n*10000):null
 }
-const moneyNumber=n=>(n/100).toLocaleString('ru',{minimumFractionDigits:2,maximumFractionDigits:2})
-const money=n=>moneyNumber(n)+' BYN'
+// НБРБ, 20.12.2026. Только отображение, в расчётах и экспорте остаются BYN.
+const exchangeRates={BYN:1,USD:3.0421,RUB:3.6622/100}
+function currencyText(byn,format){
+ const value=(byn/exchangeRates[currency]).toLocaleString('ru',{minimumFractionDigits:2,maximumFractionDigits:format==='unit'?4:2})
+ return (currency==='BYN'?'':'≈ ')+value+(format==='number'?'':' '+currency)
+}
+function money(n,format='amount'){
+ const byn=n/100
+ return `<span data-byn="${byn}" data-format="${format}">${currencyText(byn,format)}</span>`
+}
 const cents=r=>r.rate?Math.round(r.rate*r.n/100):null
 const snap=()=>cart.map(r=>({...r,rate:price(r)}))
 const packs=rows=>rows.reduce((n,r)=>n+r.n,0)
@@ -158,7 +166,7 @@ function paintCart(mini){
    if(valid(input.valueAsNumber)){
     r.n=input.valueAsNumber;sync()
     root.querySelector('#totals').innerHTML=summary()
-    if(price(r))line.querySelector('[data-cost]').textContent=money(cents(snap()[i]))
+    if(price(r))line.querySelector('[data-cost]').innerHTML=money(cents(snap()[i]))
     if(meters(r))line.querySelector('.variantName span').textContent=describe(r)
    }
   }
