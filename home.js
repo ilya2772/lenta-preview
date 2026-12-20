@@ -81,25 +81,45 @@
  document.addEventListener('visibilitychange',syncLoom)
 
  const campaign=$('campaign')
- const photos=[...campaign.querySelectorAll('.season-photos img')]
+ const strip=campaign.querySelector('.season-photos')
+ // A copy of the opening frame fills the viewport across the loop boundary.
+ strip.append(strip.firstElementChild.cloneNode())
  const photoButtons=[...campaign.querySelectorAll('[aria-pressed]')]
  const rotateSeason=$('rotateSeason')
  const captions=campaign.querySelectorAll('.season-copy>*,.season-controls')
- let photo=0,seasonTimer,seasonPaused=false,seasonVisible=false
+ const frameDuration=14000
+ const count=photoButtons.length
+ let offset=0,active=0,previousTime,animation,seasonPaused=false,seasonVisible=false
+ function renderSeason(){
+  strip.style.transform='translate3d('+(-100*offset)+'%,0,0)'
+  const nearest=Math.round(offset)%count
+  if(nearest!==active){
+   photoButtons[active].setAttribute('aria-pressed','false')
+   photoButtons[nearest].setAttribute('aria-pressed','true')
+   active=nearest
+  }
+ }
+ function advanceSeason(time){
+  if(previousTime!==undefined)offset=(offset+(time-previousTime)/frameDuration)%count
+  previousTime=time
+  renderSeason()
+  animation=requestAnimationFrame(advanceSeason)
+ }
  function scheduleSeason(){
-  clearTimeout(seasonTimer)
-  if(!seasonVisible||seasonPaused||reduced.matches||document.hidden)return
-  seasonTimer=setTimeout(()=>showPhoto((photo+1)%photos.length),6000)
+  cancelAnimationFrame(animation)
+  previousTime=undefined
+  if(reduced.matches){
+   offset=active
+   renderSeason()
+  }else if(seasonVisible&&!seasonPaused&&!document.hidden){
+   animation=requestAnimationFrame(advanceSeason)
+  }
  }
- function showPhoto(index){
-  photo=index
-  photos.forEach((img,i)=>{
-   img.classList.toggle('active',i===photo)
-   photoButtons[i].setAttribute('aria-pressed',i===photo)
-  })
+ photoButtons.forEach((button,i)=>button.onclick=()=>{
+  offset=i
+  renderSeason()
   scheduleSeason()
- }
- photoButtons.forEach((button,i)=>button.onclick=()=>showPhoto(i))
+ })
  rotateSeason.onclick=()=>{
   seasonPaused=!seasonPaused
   rotateSeason.classList.toggle('paused',seasonPaused)
@@ -107,9 +127,9 @@
   scheduleSeason()
  }
  new IntersectionObserver(([entry])=>{
-  seasonVisible=entry.intersectionRatio>=.45
+  seasonVisible=entry.isIntersecting
   scheduleSeason()
- },{threshold:.45}).observe(campaign)
+ }).observe(campaign)
  reduced.addEventListener('change',scheduleSeason)
  document.addEventListener('visibilitychange',scheduleSeason)
 
