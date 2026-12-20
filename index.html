@@ -1,0 +1,113 @@
+<!doctype html>
+<html lang="ru"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Лента · Каталог</title><link rel="stylesheet" href="style.css?v=20261220-2">
+<link rel="stylesheet" href="home.css">
+<link rel="stylesheet" href="shopping.css">
+<link rel="stylesheet" href="side-menu.css?v=20261220-2">
+<body id="home">
+<header>
+<nav class="mast">
+ <a class="brand wordmark" href="#home">Лента<svg viewBox="0 0 52 21" aria-hidden="true"><path fill="currentColor" d="M4 5C19 -7 33 16 52 2L47 10L51 10C34 28 20 5 0 16Z"/></svg></a>
+ <button id="menu" class="menu-lines" aria-label="Меню"></button>
+ <div id="links" class="shortcuts">
+  <button>Продукция</button><button>По назначению</button><button>Цвета</button>
+  <a href="#factory" hidden>О фабрике</a><a href="#order">Оптовикам</a>
+ </div>
+ <label class="locale"><span id="localeCode">RU</span><select id="language" aria-label="Язык"><option value="ru">Русский</option><option value="be">Беларуская</option><option value="en">English</option></select></label>
+ <label class="find"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10" cy="10" r="8"/><path d="M16 16L22 22"/></svg>
+ <input id="search" type="search" aria-label="Поиск" placeholder="Название, описание или артикул"></label>
+ <button id="likes" class="saved-items" aria-label="Избранное"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21L3 12C-3 5 6 -1 12 6C18 -1 27 5 21 12Z"/></svg></button>
+ <button id="draft" class="requests" hidden>Заявки</button>
+ <button id="basket" class="bag">Корзина · 0</button>
+</nav>
+<div id="suggest" hidden></div>
+</header>
+<main id="landing">
+ <div id="hero" role="group" aria-label="Коллекции">
+  <a class="catalog-entry jump" href="#catalog">Смотреть каталог</a>
+  <div id="satin" class="scene">
+   <a class="collection" href="#catalog/satin" data-type="Ленты" data-category="1">
+    <h1>Атласные ленты</h1>
+   </a>
+  </div>
+  <div id="lace" class="scene" hidden>
+   <a class="collection" href="#catalog/lace" data-type="Кружево">
+    <h2>Кружево</h2>
+   </a>
+  </div>
+  <div id="cord" class="scene" hidden>
+   <a class="collection" href="#catalog/cords" data-type="Шнуры">
+    <h2>Шнуры</h2>
+   </a>
+  </div>
+  <div class="pair-picker">
+   <button aria-controls="satin" aria-label="Атласные ленты" aria-pressed="true">01</button>
+   <button aria-controls="lace" aria-label="Кружево" aria-pressed="false">02</button>
+   <button aria-controls="cord" aria-label="Шнуры" aria-pressed="false">03</button>
+  </div>
+  <button id="rotatePairs" aria-label="Приостановить показ">
+   <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3v18M17 3v18"/><path d="M5 3l15 9L5 21Z"/></svg>
+  </button>
+ </div>
+ <div id="uses" class="pair-row">
+  <a href="#catalog/clothing" data-use="Отделка"><img src="home.media/cuff.webp" width="299" height="359" alt="">Для одежды</a>
+  <a href="#catalog/home" data-use="Для дома"><img src="home.media/curtain.webp" width="298" height="359" alt="">Для дома</a>
+ </div>
+ <div id="categories">
+  <div class="arrangement">
+   <div id="swatchGrid" aria-hidden="true"></div>
+   <button id="pause" aria-label="Приостановить движение">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3v18M17 3v18"/><path d="M5 3l15 9L5 21Z"/></svg>
+   </button>
+  </div>
+  <div class="selection">
+   <h2>Найдите свою ленту</h2>
+   <p>Выберите цвет, материал или назначение.</p>
+   <a class="jump" href="#catalog">Подобрать изделие</a>
+  </div>
+ </div>
+ <div id="factory">
+  <div class="story">
+   <h2>Фабрика «Лента»</h2>
+   <p>В Могилёве мы производим ленты, тесьму и шнуры, гардинное полотно и готовые изделия для дома. Отдельные направления — технический текстиль и перевязочные материалы.</p>
+   <a class="jump" href="#catalog">Вся продукция</a>
+  </div>
+  <div class="story-photos">
+   <figure><img src="loom.png" alt="" width="550" height="708"><figcaption>Нити на ткацком станке</figcaption></figure>
+   <figure><a href="#catalog/satin" data-type="Ленты" data-category="1"><img src="home.media/gift.webp" alt="" width="545" height="706">Атласные ленты</a></figure>
+  </div>
+ </div>
+ <div class="pair-row" id="news">
+  <a href="#factory"><img src="home.media/award.webp" alt="" width="379" height="500">«Лента» — лауреат Interfabric Award 2026</a>
+  <a href="#catalog/flags" data-type="Флаги и флажки" data-category="73"><img src="home.media/flag.webp" alt="" width="381" height="500">Производство флагов Беларуси</a>
+ </div>
+</main>
+<main id="shop" hidden><div id="notice"></div><div id="catalog"><div class="crumb"><a href="#home">Главная</a>　/　Каталог</div><div class="top"><h2 id="heading">Все изделия</h2><small>Демо · 18.12.2026</small></div>
+<div id="rail"></div>
+<div class="tools"><button id="filtersBtn">Фильтры</button><button id="favorites">♡ Избранное</button><button id="bulk">Быстрый заказ</button>
+<select id="sort" aria-label="Сортировка"><option>По релевантности</option><option>По названию</option><option>По артикулу</option><option>По размеру ↑</option><option>По размеру ↓</option></select>
+<button id="tiles" aria-label="Плитка">⊞</button><button id="compact" aria-label="Список">☰</button></div>
+<section><aside><div class="filterHead">Фильтры<button id="hideFilters">Закрыть ×</button></div>
+<label>Тип изделия<select id="type"><option value="">Все изделия</option></select></label>
+<label>Назначение<select id="use"><option value="">Все назначения</option></select></label>
+<label>См или номер</label><div class="group"><select aria-label="Измерение" id="axis"><option>Ширина</option><option>Высота</option><option>Длина</option><option>Диаметр</option><option>Номер</option></select>
+<input id="size" aria-label="Значение" inputmode="decimal" placeholder="Точно / от"><input id="upper" inputmode="decimal" aria-label="Верхняя граница" placeholder="До"></div>
+<label>Исходный раздел<select id="cat"><option value="">Все разделы</option><option value="68">68 · Салфетки комбинированные</option></select></label>
+<button id="clear">Сбросить фильтры</button>
+<p>Выбирайте изделия для черновика заявки. Варианты упаковки тестовые. Заявка останется на этом устройстве.</p>
+<button id="apply" class="primary">Показать</button></aside><article><div id="chips"></div><div id="bar"><b id="total" aria-live="polite"></b><span id="pager"></span></div><div id="list"></div><button id="more"></button><button id="send" class="primary" hidden></button></article></section></div></main>
+<main id="item" hidden></main><main id="orders" hidden></main>
+<footer class="wrap">
+ <a href="#home">Лента ↑</a>
+ <a href="#catalog">Каталог</a>
+ <button id="all">Все категории</button>
+ <button id="allUses">Все назначения</button>
+ <a href="#factory">О фабрике</a>
+ <a href="#order">Быстрый заказ</a>
+ <span>Прототип · Фото каталога — ОАО «Лента» · Без отправки заявок</span></footer><dialog><button id="close" aria-label="Закрыть">×</button><div id="body"></div><p role="status" id="msg"></p></dialog>
+<script src="data.js"></script><script src="photos.js"></script><script src="details.js"></script><script src="product.js"></script><script src="checkout.js"></script><script src="languages.js"></script><script src="catalog-labels.js"></script><script src="app.js?v=20261220-2"></script>
+<script src="home.js"></script>
+<script src="locale.js"></script>
+<script src="shopping.js"></script>
+<script src="side-menu.js?v=20261220-2"></script>
+</body></html>

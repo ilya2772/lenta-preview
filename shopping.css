@@ -1,0 +1,543 @@
+/* Избранное, корзина и заявка используют те же фото и кнопки. */
+#orders, dialog:has(#optionPicker), dialog.miniCart, dialog:has(#archive) {
+ --rule: 1px solid #dcdcdc;
+ --muted: #585858;
+ color: #171717;
+ font: 400 14px/1.5 Inter, sans-serif;
+ font-variant-numeric: tabular-nums;
+ overflow-wrap: anywhere;
+}
+#orders {
+ max-width: 1440px;
+ padding: 38px max(var(--pad), 5vw) 90px;
+ min-height: calc(100dvh - var(--head) - 100px);
+}
+#orders h2, #optionPicker h2, .miniCart h2, dialog:has(#archive) h2 {
+ margin: 0;
+ font: 400 36px/1.22 Lora, Georgia, serif;
+ letter-spacing: -.02em;
+ text-wrap: balance;
+}
+#orders h3, .miniCart h3 { font: 400 24px/1.28 Lora, Georgia, serif; margin: 0 0 16px }
+#orders sup, .miniCart sup {
+ font: 500 14px Inter, sans-serif;
+ color: inherit;
+ margin-left: 9px;
+ vertical-align: top;
+ position: relative;
+ top: 5px;
+}
+#orders :is(button, input, select, textarea), dialog:is(.miniCart,:has(#optionPicker,#archive)) :is(button, input, select) {
+ border-radius: 0;
+ font-weight: 400;
+}
+#orders button:hover, dialog:is(.miniCart,:has(#optionPicker,#archive)) button:hover { background-color: #f5f5f5 }
+#orders .primary, dialog:is(.miniCart,:has(#optionPicker,#archive)) .primary, #orders .chooseOption {
+ display: flex;
+ justify-content: center;
+ align-items: center;
+ min-height: 48px;
+ padding: 12px 18px;
+ border: 1px solid #161616;
+ background: #161616;
+ color: #fff;
+ text-align: center;
+ font: 500 12px/1.4 Inter, sans-serif;
+ letter-spacing: .06em;
+ text-transform: uppercase;
+}
+#orders .primary:hover, dialog:is(.miniCart,:has(#optionPicker,#archive)) .primary:hover { background: #343434 }
+#orders .chooseOption { background: #fff; color: inherit; margin-top: 16px }
+#orders .chooseOption:hover { background: #161616; color: #fff }
+#orders .shopLink, dialog #optionPicker .shopLink {
+ background: transparent;
+ border: none;
+ padding: 8px 0;
+ min-height: 42px;
+ font-size: 13px;
+ text-decoration: underline;
+ text-underline-offset: 4px;
+}
+#orders .shopLink:hover, dialog #optionPicker .shopLink:hover { color: var(--muted); background: transparent }
+.shoppingHeading {
+ display: grid;
+ grid-template-columns: 1fr auto 1fr;
+ gap: 12px;
+ align-items: center;
+ margin-bottom: 42px;
+}
+.shoppingHeading a { display: flex; align-items: center; gap: 10px; min-height: 42px; font-size: 13px; justify-self: end }
+.shoppingHeading .continueShopping { justify-self: start }
+.shoppingHeading .continueShopping::before {
+ content: "";
+ width: 7px;
+ height: 7px;
+ border: solid currentColor;
+ border-width: 0 0 1px 1px;
+ transform: rotate(45deg);
+ margin-left: 2px;
+}
+.shoppingHeading a:hover, .wishList a:hover b, .chosenProduct:hover b { text-decoration: underline; text-underline-offset: 4px }
+.heartMark::before, .heart::before, #like::before, .bagMark::before {
+ content: "";
+ display: block;
+ width: 21px;
+ height: 21px;
+ background: currentColor;
+ mask: var(--shop-icon) center/contain no-repeat;
+ --shop-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.5'%3E%3Cpath d='M12 21 3 12C-3 5 6-1 12 6 18-1 27 5 21 12Z'/%3E%3C/svg%3E");
+}
+.bagMark::before {
+ --shop-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 26' fill='none' stroke='black' stroke-width='1.6'%3E%3Cpath d='M4 8H20L22 24H2ZM8 12V6a4 4 0 0 1 8 0V12'/%3E%3C/svg%3E");
+}
+:is(.heartMark,.heart,#like)[aria-pressed=true]::before {
+ --shop-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 21 3 12C-3 5 6-1 12 6 18-1 27 5 21 12Z'/%3E%3C/svg%3E");
+}
+#like, #orders .wishList .heartMark, .orderGroup .heartMark {
+ padding: 0;
+ width: 44px;
+ height: 44px;
+ border: 0;
+ display: grid;
+ place-items: center;
+ color: #161616;
+ background: transparent;
+}
+#like::before { width: 26px; height: 26px }
+#like:hover, #orders button.heartMark:hover, .orderGroup button.heartMark:hover { color: #b4141d }
+.shoppingEmpty { text-align: center; padding: 86px 0 98px; border-top: var(--rule) }
+.shoppingEmpty i::before { margin: 0 auto 24px; width: 42px; height: 42px }
+.shoppingEmpty p { max-width: 37ch; margin: 12px auto 28px; color: var(--muted); text-wrap: pretty }
+.shoppingEmpty .primary { margin: auto; max-width: 280px }
+.wishList {
+ list-style: none;
+ display: grid;
+ grid-template-columns: repeat(auto-fit, calc((100% - 66px) / 4));
+ justify-content: center;
+ gap: 52px 22px;
+ margin: 0;
+ padding: 0;
+}
+.wishList li { display: flex; flex-direction: column; position: relative; text-align: center }
+.wishList a { display: block; margin-bottom: 14px }
+.wishList .sample, #orders .strip .sample { aspect-ratio: 1; background: #f6f6f6; margin-bottom: 20px }
+.wishList .meta, .chosenProduct .meta, .orderGroup .meta { font-size: 13px; color: var(--muted); margin-top: 3px }
+.wishList b, .chosenProduct b, .orderGroup b, #orders .strip b { font-size: 16px; font-weight: 550; line-height: 1.35 }
+.wishList p { font-size: 14px; margin: auto 0 0; color: inherit; text-wrap: balance }
+.wishList p span { white-space: nowrap }
+.wishList .meta, .orderInfo .meta { text-wrap: balance }
+.wishList .heartMark { position: absolute; top: 8px; right: 8px }
+#filterLiked { display: block; margin: 38px auto 0 }
+
+/* Боковая панель выбора и мини-корзина */
+html:has(dialog:is(.miniCart,:has(#optionPicker,#archive))[open]) { overflow: hidden }
+dialog:is(.miniCart,:has(#optionPicker)) {
+ width: min(520px, 100%);
+ padding: 0 30px;
+ overscroll-behavior: contain;
+ scroll-padding-block: 84px 195px;
+}
+dialog:is(.miniCart,:has(#optionPicker,#archive))::backdrop { background: #0005 }
+dialog:is(.miniCart,:has(#optionPicker,#archive)) #close {
+ display: grid;
+ place-items: center;
+ width: 44px;
+ height: 44px;
+ padding: 0;
+ background: #fff;
+ border: none;
+ font-size: 0;
+ top: 16px;
+ z-index: 3;
+ margin: 16px -10px 0 0;
+}
+dialog:is(.miniCart,:has(#optionPicker,#archive)) #close::before,
+dialog:is(.miniCart,:has(#optionPicker,#archive)) #close::after {
+ content: "";
+ width: 24px;
+ height: 1.5px;
+ background: currentColor;
+ grid-area: 1 / 1;
+ transform: rotate(45deg);
+}
+dialog:is(.miniCart,:has(#optionPicker,#archive)) #close::after { transform: rotate(-45deg) }
+#optionPicker h2, .miniCart h2 {
+ font-size: 28px;
+ position: sticky;
+ top: 0;
+ z-index: 2;
+ background: white;
+ padding: 22px 40px 22px 0;
+ border-bottom: var(--rule);
+}
+.chosenProduct { display: grid; grid-template-columns: 110px 1fr; gap: 20px; align-items: center; padding: 24px 0 }
+.chosenProduct .sample { margin: 0; aspect-ratio: 1 }
+.chosenProduct p { font-size: 13px; margin: 3px 0 0 }
+#optionPicker fieldset { border: 0; margin: 0; padding: 0 0 10px; min-width: 0 }
+#optionPicker legend { display: flex; width: 100%; justify-content: space-between; gap: 12px; padding: 0; margin: 0 0 10px; font-weight: 550 }
+#optionPicker legend span:last-child { text-align: right }
+#optionPicker label { font-size: 14px; font-weight: 400 }
+#optionPicker fieldset label {
+ display: grid;
+ grid-template-columns: auto auto minmax(0, 1fr) auto;
+ align-items: center;
+ gap: 10px;
+ padding: 14px 0;
+ border-top: var(--rule);
+ cursor: pointer;
+}
+#optionPicker label:has(:checked) { font-weight: 600 }
+#optionPicker label:has(:checked) .meta { font-weight: 400 }
+#optionPicker label:hover { background: #f7f7f7 }
+#optionPicker input[type=radio] { accent-color: #111; margin: 0; width: 16px; height: 16px }
+#optionPicker i { width: 23px; height: 23px; border: 1px solid #0002 }
+#optionPicker .meta { color: var(--muted); font-size: 12px }
+#optionPicker b { font-weight: 550 }
+.pickerActions {
+ position: sticky;
+ bottom: 0;
+ background: #fff;
+ border-top: 1px solid #161616;
+ padding: 14px 0 max(6px, env(safe-area-inset-bottom));
+}
+.pickerActions label { display: flex; align-items: center; justify-content: space-between; gap: 15px; margin-bottom: 12px }
+.pickerActions input { width: 96px; padding: 8px; text-align: center; font-size: 16px }
+.pickerActions button { width: 100% }
+.pickerActions p { color: #a1161e }
+.pickerActions p:empty, dialog:is(.miniCart,:has(#optionPicker,#archive)) #msg:empty { display: none }
+
+@media (max-width: 1050px) {
+ .wishList { grid-template-columns: repeat(auto-fit, calc((100% - 44px) / 3)) }
+}
+@media (max-width: 780px) {
+ #orders { padding: 16px var(--pad) 60px }
+ #orders h2 { font-size: 29px }
+ .shoppingHeading { grid-template-columns: 1fr auto; margin-bottom: 24px; gap: 14px 8px }
+ .shoppingHeading h2 { grid-area: 2 / 1 / 3 / -1; text-align: center }
+ .shoppingHeading a { font-size: 12px; gap: 6px }
+ .shoppingEmpty { padding: 54px 0 }
+ .wishList { grid-template-columns: repeat(2, minmax(0,1fr)); gap: 36px 12px }
+ .wishList:has(li:only-child) { grid-template-columns: minmax(0, 300px) }
+ .wishList .sample { margin-bottom: 12px }
+ #orders .wishList .heartMark { top: 0; right: 0; width: 40px; height: 40px }
+ .wishList b { font-size: 14px }
+ .wishList p { font-size: 13px }
+ .wishList .meta { font-size: 12px }
+ #orders .chooseOption { font-size: 11px; padding: 8px 6px; min-height: 48px }
+ dialog:is(.miniCart,:has(#optionPicker)) { padding-inline: var(--pad) }
+ #optionPicker h2, .miniCart h2 { font-size: 25px }
+ #optionPicker fieldset label { gap: 8px; font-size: 13px }
+ #optionPicker .meta { font-size: 12px }
+}
+@media (max-height: 550px) {
+ #optionPicker .pickerActions { position: static }
+}
+
+/* Состав заказа */
+.orderGroup {
+ grid-template-columns: 28% minmax(0, 1fr);
+ gap: 20px 28px;
+ align-items: start;
+ padding: 28px 0;
+ border-top: var(--rule, 1px solid #ddd);
+}
+.orderPhoto { grid-row: span 2 }
+.orderPhoto .sample { margin: 0; background: #f6f6f6; max-height: none }
+.orderInfo .heartMark { float: right; margin: -10px 0 0 6px }
+.orderInfo a:hover b, .strip a:hover b { text-decoration: underline; text-underline-offset: 4px }
+.orderInfo small, .orderInfo em { display: block; margin-bottom: 4px; font-size: 13px; letter-spacing: 0; font-weight: 500 }
+.orderInfo .addVariant, .minor button {
+ display: inline-flex;
+ align-items: center;
+ padding: 0;
+ min-height: 36px;
+ font-size: 13px;
+ text-decoration: underline;
+ text-underline-offset: 4px;
+ text-decoration-thickness: 1px;
+}
+.orderInfo .addVariant { margin-top: 5px }
+.orderInfo .addVariant:hover, #orders .minor button:hover, dialog.miniCart .minor button:hover {
+ color: var(--muted);
+ background: none;
+ text-decoration: none;
+}
+.orderGroup .row { font-size: 14px; padding: 18px 0; border-top: var(--rule, 1px solid #ddd) }
+.orderGroup .row:first-child { padding-top: 0; border-top: none }
+.orderGroup .row:last-child { padding-bottom: 0 }
+.orderGroup .variantName { display: flex; align-items: flex-start }
+.orderGroup .row i { flex: none; width: 16px; height: 16px; margin: 2px 8px 0 0; border-radius: 0 }
+.orderGroup .row p { margin: 5px 0 0; color: var(--muted); font-size: 13px }
+.orderFlex { margin: 12px 0 0 }
+.orderFlex b { margin-left: auto; font-size: 15px }
+.step { border-color: #bcbcbc }
+.step :is(button,input) { width: 40px; height: 40px; font-size: 18px; padding: 0 }
+.step input { width: 56px; font-size: 16px }
+.step:has([aria-invalid=true]) { border-color: #a1161e }
+.minor { gap: 6px 20px; margin: 6px 0 -7px }
+.minor select { width: 100%; font-size: 14px }
+.minor [data-index] { margin-left: auto; color: var(--muted) }
+.orderGroup:has(.step) .orderFlex { min-height: 42px }
+.orderGroup:has(.step) .orderFlex b { font-size: 17px }
+.cartItems .orderGroup:last-child { border-bottom: var(--rule) }
+.orderLayout { grid-template-columns: minmax(0,1.9fr) minmax(320px,1fr); gap: 6vw }
+#orders .bill, dialog.miniCart .bill {
+ background: white;
+ padding: 24px 0 0;
+ border-top: 1px solid #171717;
+}
+.bill h3 { margin: 0 0 18px }
+.packCount, .sum { display: flex; justify-content: space-between; gap: 10px; align-items: baseline }
+.sum { padding-top: 16px; border-top: var(--rule); font-size: 18px; line-height: 1.25 }
+.sum b { font-weight: 550; margin-left: auto }
+.bill p { margin: 8px 0 0; color: var(--muted); font-size: 13px; line-height: 1.5 }
+#orders #warning, .miniCart #warning { color: #a1161e }
+#warning:empty { display: none }
+.bill button:not(.primary) { background: white; color: #171717; border-color: #171717 }
+#orders .bill button, dialog.miniCart .bill button {
+ display: block;
+ width: 100%;
+ min-height: 46px;
+ margin-top: 10px;
+ padding: 11px;
+ font: 500 12px/1.45 Inter, sans-serif;
+ text-transform: uppercase;
+ letter-spacing: .055em;
+}
+#orders .bill .primary, dialog.miniCart .bill .primary { margin-top: 24px }
+#orders .bill label {
+ margin: 28px 0 0;
+ padding-top: 20px;
+ border-top: var(--rule);
+ font-size: 13px;
+ font-weight: 500;
+}
+#orders #nickname { display: block; padding: 12px; font-size: 14px; border-color: #aaa }
+#orders input::placeholder, #orders textarea::placeholder { color: #686868 }
+#orders #make { border-color: #aaa }
+#orders .strip { margin: 20px 0; font-size: 14px }
+
+dialog.miniCart[open] {
+ display: grid;
+ grid-template-columns: minmax(0,1fr);
+ grid-template-rows: 1fr auto;
+ scroll-padding-bottom: 16px;
+}
+.miniCart #close { grid-area: 1 / 1; align-self: start; justify-self: end }
+.miniCart #body { grid-area: 1 / 1; display: flex; flex-direction: column }
+.miniCart .orderGroup:first-child { border-top: 0 }
+.miniCart .orderLayout { display: flex; flex-direction: column; flex: 1 }
+.miniCart .bill { margin-top: auto; padding-bottom: max(10px,env(safe-area-inset-bottom)) }
+.miniCart .shoppingEmpty { border: none; padding: 68px 0 4px }
+.miniCart #fullCart.shopLink {
+ border: none;
+ margin: 0 auto 54px;
+ padding: 12px;
+ text-decoration: underline;
+ text-underline-offset: 4px;
+}
+.miniCart .strip { grid-template-columns: repeat(2,minmax(0,1fr)); margin: 0 0 30px }
+.miniCart .strip :is(b,.meta) { font-size: 13px }
+.miniCart .strip .sample { aspect-ratio: 1; background: #f6f6f6 }
+dialog.miniCart .bill {
+ display: grid;
+ grid-template-columns: 1fr 1fr;
+ column-gap: 12px;
+ padding-top: 16px;
+}
+.miniCart .bill > * { grid-column: 1 / -1 }
+.miniCart .bill .sum { padding: 0; border: 0; margin: 8px 0 }
+.miniCart .bill .packCount { font-size: 13px }
+dialog.miniCart .bill :is(#proposal,#make,#back) {
+ min-height: 40px;
+ padding: 6px 0;
+ text-transform: none;
+ text-decoration: underline;
+ text-underline-offset: 4px;
+ letter-spacing: normal;
+ font: inherit;
+ font-size: 13px;
+ border: 0;
+}
+dialog.miniCart .bill :is(#proposal,#make) { grid-column: auto }
+dialog.miniCart .bill #back { margin: 0 }
+.miniCart #msg:not(:empty) {
+ position: sticky;
+ bottom: 0;
+ padding: 12px 0;
+ border-top: var(--rule);
+ text-align: center;
+ background: #fff;
+ color: #171717;
+ margin: 0;
+ font-weight: 500;
+}
+:is(.miniCart,.bill,dialog:has(#archive)) .orderGroup {
+ grid-template-columns: 26% minmax(0,1fr);
+ gap: 18px;
+ padding: 22px 0;
+}
+:is(.miniCart,.bill,dialog:has(#archive)) .orderPhoto { grid-row: auto }
+:is(.miniCart,.bill,dialog:has(#archive)) .orderVariants { grid-column: 1 / -1 }
+.bill .orderInfo b { font-size: 14px }
+.bill .orderGroup .row { font-size: 13px }
+.bill .orderGroup .sample { margin: 0 }
+
+/* Оформление и сохранённые заявки */
+#orders:has(#request) > a { display: inline-block; font-size: 14px; margin-bottom: 16px }
+#orders:has(#request) h2 { margin-bottom: 32px }
+#request > div:first-child > p:first-child { margin-top: 0; max-width: 62ch }
+#request > div:first-child h3 { font: 400 23px/1.3 Lora, Georgia, serif; margin-bottom: 10px }
+#request label, dialog:has(#archive) label { font-size: 14px; font-weight: 500 }
+#request input, #request select, #request textarea { border-color: #aaa; font-size: 16px; padding: 12px; background: #fff; color: inherit }
+#request .bill details { padding: 14px 0; margin-bottom: 14px; border-block: var(--rule) }
+#request .bill details[open] summary { margin-bottom: 14px }
+#orders .success { padding-top: 12px; margin-bottom: 60px }
+#orders .success::before { content: none }
+.success h2, dialog:has(#archive) h2 { margin: 8px 0 18px }
+.success small, dialog:has(#archive) small { font-weight: 500; color: var(--muted); font-size: 13px }
+.success .primary { margin: 12px auto; max-width: 300px }
+.success + details { max-width: 850px; margin: auto }
+.success + details summary { margin-bottom: 20px; font-size: 16px }
+#orders .success > button, .exports button, dialog #edit {
+ border: none;
+ padding: 12px;
+ text-decoration: underline;
+ text-underline-offset: 4px;
+}
+.exports { border-block: var(--rule); gap: 0 8px; padding: 6px 0; margin: 22px 0; font-size: 13px }
+dialog:has(#archive) { width: min(610px,100%); padding: 30px }
+dialog:has(#archive) #close { margin-top: -8px; top: 0 }
+#archive { margin: 0; font-size: 15px }
+dialog:has(#archive) :is(#repeat,#edit) { width: 100%; margin-top: 8px }
+
+@media (max-width: 780px) {
+ .orderGroup { grid-template-columns: 28% minmax(0,1fr); gap: 18px 16px; padding: 22px 0 }
+ .orderPhoto { grid-row: auto }
+ .orderVariants { grid-column: 1 / -1 }
+ .orderInfo b { font-size: 15px }
+ .orderGroup .row { font-size: 13px }
+ .minor button, .orderInfo .addVariant { min-height: 40px }
+ #orders .bill { padding: 24px 0 0; margin: 30px 0 0; border-top: none }
+ #orders .bill .sum {
+  font-size: 16px;
+  padding: 14px var(--pad);
+  background: white;
+  bottom: calc(55px + env(safe-area-inset-bottom));
+ }
+ #orders .bill #checkout, #request .bill button[type=submit] {
+  margin: 0;
+  height: calc(55px + env(safe-area-inset-bottom));
+  padding-bottom: calc(11px + env(safe-area-inset-bottom));
+ }
+ #orders #nickname, .minor select { font-size: 16px }
+ dialog:has(#archive) { max-width: 100%; width: 100%; padding: 20px var(--pad) }
+ .exports button { padding: 10px 6px }
+}
+@media (max-width: 375px) {
+ .step :is(button,input) { width: 36px }
+ .step input { width: 54px }
+ .orderGroup:has(.step) .orderFlex b { font-size: 15px }
+}
+@media (prefers-reduced-motion: no-preference) {
+ dialog.drawer:is(.miniCart,:has(#optionPicker)) { animation: shoppingSlide .2s cubic-bezier(.16,1,.3,1) }
+ #orders .chooseOption, #orders .primary, .heartMark, #like { transition: color .18s ease-out, background-color .18s ease-out }
+}
+@keyframes shoppingSlide { from { transform: translateX(32px) } }
+
+/* Обе контрастные версии шапки используют одинаковые размеры. */
+.mast { --shop-glyph: clamp(18px, 1.33vw, 21px) }
+@media (min-width: 980px) {
+ .mast { --icon: clamp(42px, 3.2vw, 48px) }
+}
+.mast :is(.find,.saved-items) svg,
+.mast :is(.bag,.requests)::before {
+ width: var(--shop-glyph);
+ height: var(--shop-glyph);
+}
+.mast .saved-items svg { width: calc(var(--shop-glyph) - 1px) }
+.mast [data-count]:not([data-count=""]):not([data-count="0"])::after {
+ top: 5px;
+ right: max(0px, 50% - 20px);
+ min-width: 13px;
+ box-sizing: border-box;
+ padding: 0 3px;
+ font-size: 10px;
+ line-height: 13px;
+ text-align: center;
+}
+
+/* Быстрая покупка в плитке и в списке */
+#list .quickBag, #list .heart {
+ display: grid;
+ place-items: center;
+ width: 32px;
+ height: 40px;
+ flex: none;
+ border-radius: 0;
+ background: transparent;
+ border: 0;
+ padding: 7px 3px;
+}
+#list .heart { display: flex; align-items: center; justify-content: center; font-size: 0 }
+#list .heart::before { width: 15px; height: 15px }
+#list .quickBag { position: relative }
+#list .quickBag::before { width: 16px; height: 17px }
+#list .quickBag.inquiry::after {
+ content: "?";
+ position: absolute;
+ top: 18px;
+ font: 600 8px/1 Inter, sans-serif;
+}
+#list.tiles :is(.quickBag,.heart), #orders .wishList .heartMark {
+ filter: drop-shadow(0 1px 1px #fffd) drop-shadow(0 -1px 1px #fffa);
+}
+@media (hover: hover) {
+ #list :is(.quickBag,.heart):hover::before, #orders .wishList .heartMark:hover::before {
+  scale: 1.1;
+ }
+}
+#list .quickBag[aria-describedby="inCartHint"] { color: #c51d2b }
+#list .quickBag[aria-describedby="inCartHint"]::before {
+ --shop-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 26' stroke='black' stroke-width='1.6'%3E%3Cpath d='M4 8H20L22 24H2Z'/%3E%3Cpath fill='none' d='M8 8V6a4 4 0 0 1 8 0V8'/%3E%3C/svg%3E");
+}
+#list .quickBag.inquiry[aria-describedby="inCartHint"]::after { color: white }
+#list.tiles .piece { display: flex; flex-direction: column; gap: 8px }
+#list.tiles .quickChoice { margin-top: auto }
+#list.tiles .heart { top: 2px; right: 6px }
+#list.tiles .quickBag { position: absolute; top: 2px; right: 38px }
+.quickChoice {
+ position: relative;
+ width: 100%;
+ min-width: 0;
+ font-size: 13px;
+ line-height: 1.4;
+ color: #555;
+ display: flex;
+ align-items: center;
+ min-height: 40px;
+}
+.quickChoice:has(select) { color: #171717; border-bottom: 1px solid #ccc }
+.quickChoice:focus-within { outline: 2px solid #184aa1; outline-offset: 2px }
+.quickChoice select { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; font-size: 16px }
+.quickLabel { display: flex; align-items: center; gap: 8px; width: 100%; overflow-wrap: anywhere }
+.quickLabel i { flex: none; width: 14px; height: 14px; border: 1px solid #0002 }
+.quickLabel::after {
+ content: "";
+ flex: none;
+ margin: 0 4px 3px auto;
+ width: 6px;
+ height: 6px;
+ border: solid currentColor;
+ border-width: 0 1px 1px 0;
+ transform: rotate(45deg);
+}
+#list.compact .piece:has(.quickBag) { display: grid; grid-template-columns: minmax(0,1fr) 32px 32px; gap: 4px }
+#list.compact .quickChoice { grid-column: 1 / -1; padding-left: 80px }
+#list .piece [role=alert] { color: #a1161e; grid-column: 1 / -1; font-size: 13px }
+@media (max-width:780px) {
+ #list.tiles .heart { top: 0; right: 3px }
+ #list.tiles .quickBag { top: 0; right: 35px }
+ #list.compact .quickChoice { padding-left: 65px }
+ #list.compact .product { overflow-wrap: anywhere }
+}
