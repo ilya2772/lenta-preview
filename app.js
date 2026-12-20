@@ -136,7 +136,8 @@ function render(hints=false){
  $('heading').textContent=q?'Результаты поиска':t||'Все изделия'
  const range=ranges[catalogRange]||DATA
  if(range!==DATA)$('heading').textContent=rangeTitles[catalogRange]
- stamp.textContent=range===DATA?demoStamp:demoStock?'Демо · Наличие не подтверждено':stockFresh?'Проверено · '+checkedLabel:'Наличие не подтверждено'
+ stamp.hidden=range!==DATA&&demoStock
+ stamp.textContent=stamp.hidden?'':range===DATA?demoStamp:stockFresh?'Проверено · '+checkedLabel:'Наличие не подтверждено'
  const categories=window.catalogCategories?.filter(t,c,u,term,code,range)
  const subset=(categories||range).filter(x=>!t||x.type===t)
  for(const opt of $('axis').options)opt.disabled=!subset.some(x=>Number.isFinite(measure(x,opt.value)))
@@ -267,7 +268,7 @@ const error='Введите целое число упаковок от 1 до 9
 function detail(x){
  show(photo(x)+'<small>'+esc(x.type)+'</small><h2>'+esc(title(x.name))+'</h2><p>Арт. '+esc(x.art)+' · Рис. '+esc(x.fig)+'<br>'+esc(sizeText(x))+'<br>GoodID '+esc(x.id)+'</p>'+
  '<details><summary>Исходные разделы · '+x.paths.length+'</summary>'+x.paths.map(p=>'<p>'+esc(p)+'</p>').join('')+'</details>'+
- (catalogRange==='#stock'?(demoStock?'<p>Демо · Наличие не подтверждено</p>':'<p>В наличии</p>'):catalogRange==='#custom'?'<p>Под заказ</p>':x.review?'<p class="warn">Нужна сверка. Совпадают артикул, рисунок и размер. Код формы заказа '+esc(x.code||'неизвестен')+'.</p>':
+ (catalogRange==='#stock'?(demoStock?'':'<p>В наличии</p>'):catalogRange==='#custom'?'<p>Под заказ</p>':x.review?'<p class="warn">Нужна сверка. Совпадают артикул, рисунок и размер. Код формы заказа '+esc(x.code||'неизвестен')+'.</p>':
  '<h3>Демо · Тестовые упаковки</h3><p>Шаг — 1 упаковка. Наличие и условия уточнит менеджер.</p>'+variants.map((v,i)=>'<div class="line"><b>'+v+'</b>'+qty()+'<button class="primary add">Добавить</button></div>').join(''))+
  '<p><a class="full" href="#product/'+x.id+'">Подробнее о товаре ↗</a></p><div class="actions"><button id="ask">'+(catalogRange==='#custom'?'Добавить в заявку':'Задать вопрос')+'</button><button id="go">В корзину →</button></div>')
  modal.classList.add('drawer')
