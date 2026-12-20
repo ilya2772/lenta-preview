@@ -206,7 +206,7 @@ function orderPicker(pick,x){
  const options=catalogRange==='#custom'?[]:productOptions(x)
  const rows=selected.get(x.id)||[]
  if(!options.length){
-  pick.innerHTML='<label><input type="checkbox"> Уточнить у менеджера</label>'
+  pick.innerHTML='<label><input type="checkbox"> Уточнить у менеджера</label><span class="askPrice">По запросу</span>'
   const ask=pick.querySelector('input')
   ask.checked=rows.length>0
   ask.onchange=()=>{
@@ -242,10 +242,21 @@ function orderPicker(pick,x){
  function append(row){
   const line=document.createElement('div')
   line.className='packLine'
-  line.innerHTML='<div class="quickChoice"></div>'+qty()+'<button class="removePack" aria-label="Удалить вариант">×</button>'
+  line.innerHTML='<div class="quickChoice"></div>'+qty()+'<button class="removePack" aria-label="Удалить вариант">×</button><div class="packPrice" hidden></div>'
   const select=variantSelect(x.id,options,true)
   const amount=line.querySelector('input'),remove=line.querySelector('button')
   if(row){select.value=row.v;amount.value=row.n}
+  const cost=line.querySelector('.packPrice')
+  function showCost(){
+   const n=amount.valueAsNumber
+   cost.hidden=!select.value||!valid(n)
+   if(cost.hidden){cost.replaceChildren();return}
+   const rate=price({id:x.id,v:select.value})
+   cost.innerHTML=rate
+    ? '<span>'+money(rate/100,'unit')+' × '+n+'</span><b>'+money(cents({rate,n}))+'</b>'
+    : 'По запросу'
+  }
+  showCost()
   showVariant(line.firstChild,x.id,select)
   pick.insertBefore(line,add)
   const entry={select,amount,remove}
@@ -262,10 +273,11 @@ function orderPicker(pick,x){
   remove.onclick=discard
   select.oninput=()=>{
    if(!select.value)return discard()
+   showCost()
    update()
    save()
   }
-  amount.oninput=save
+  amount.oninput=()=>{showCost();save()}
   return select
  }
  add.onclick=()=>{
@@ -279,9 +291,12 @@ function orderPicker(pick,x){
  update()
 }
 function batch(){
- $('send').hidden=mode!=='bulk'
+ $('bulkBar').hidden=mode!=='bulk'
  const entries=[...selected.values()].flat()
  const bad=entries.some(r=>r.v!==-1&&(!real(r)||!valid(r.n)||!valid(r.n+(cart.find(y=>y.id===r.id&&y.v===r.v)?.n||0))))
+ const total=$('bulkTotal')
+ total.hidden=!entries.length||bad
+ total.innerHTML=total.hidden?'':amount(entries.map(r=>({...r,rate:price(r)})))
  $('send').disabled=!entries.length||bad
  $('send').textContent=bad?'Проверьте количество упаковок':'Добавить в корзину ('+entries.length+')'
 }
