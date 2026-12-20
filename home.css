@@ -8,7 +8,19 @@ header{
  height:var(--head);
  z-index:5;
  color:#090909;
- background:linear-gradient(to bottom,transparent var(--paper-start,100%),white var(--paper-start,100%))
+ background:transparent
+}
+body:has(#landing:not([hidden])) header[data-brand-scene=""]:not(.over-season)::before{
+ content:"";
+ position:absolute;
+ inset:0 0 -18%;
+ pointer-events:none;
+ -webkit-backdrop-filter:blur(5px);
+ backdrop-filter:blur(5px);
+ mask-image:linear-gradient(black 55%,transparent)
+}
+body:has(#landing:not([hidden])) header[data-brand-scene=""]:not(.over-season) nav.mast:not(:has(#search:focus)){
+ filter:drop-shadow(0 0 2px #fffd) drop-shadow(0 0 5px #fff9)
 }
 .mast{
  position:absolute;
