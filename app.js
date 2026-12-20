@@ -242,7 +242,13 @@ function render(hints=false){
  list.querySelectorAll('.piece').forEach((el,i)=>{
   const x=shown[i],heart=el.querySelector('.heart'),pick=el.querySelector('.pick')
   const link=el.querySelector('.product')
-  link.onclick=remember
+  link.onclick=e=>{
+   remember()
+   if(e.target.closest('.sample')&&!e.ctrlKey&&!e.metaKey&&!requestOnly(x)&&productOptions(x).length){
+    e.preventDefault()
+    openPalette(x,mode==='bulk')
+   }
+  }
   const alternate=DETAILS[x.id]?.gallery.find(file=>file!==PHOTOS[x.id])
   if(alternate&&PHOTOS[x.id]){
    const sample=link.querySelector('.sample')
@@ -276,83 +282,10 @@ function orderPicker(pick,x){
   }
   return
  }
- const add=document.createElement('button')
- add.className='morePacks'
- add.textContent='Добавить вариант'
- pick.append(add)
- const lines=[]
- function update(){
-  const chosen=lines.filter(line=>line.select.value)
-  const used=new Set(chosen.map(line=>line.select.value))
-  for(const {select,amount,remove} of lines){
-   amount.disabled=!select.value
-   remove.hidden=lines.length===1&&!select.value
-   for(const option of select.options)option.disabled=!option.selected&&used.has(option.value)
-  }
-  add.hidden=lines.length!==chosen.length||used.size===options.length
- }
- function save(){
-  const entries=lines.filter(line=>line.select.value).map(({select,amount})=>({
-   id:x.id,v:select.value,n:amount.valueAsNumber
-  }))
-  if(entries.length)selected.set(x.id,entries)
-  else selected.delete(x.id)
-  batch()
- }
- function append(row){
-  const line=document.createElement('div')
-  line.className='packLine'
-  line.innerHTML='<div class="quickChoice"></div>'+qty()+'<button class="removePack" aria-label="Удалить вариант">×</button><div class="packPrice" hidden></div>'
-  const select=variantSelect(x.id,options,true)
-  const amount=line.querySelector('input'),remove=line.querySelector('button')
-  if(row){select.value=row.v;amount.value=row.n}
-  const cost=line.querySelector('.packPrice')
-  function showCost(){
-   const n=amount.valueAsNumber
-   cost.hidden=!select.value||!valid(n)
-   if(cost.hidden){cost.replaceChildren();return}
-   const row={id:x.id,v:select.value,n}
-   const rate=price(row)
-   const unit=rate?'<span>'+money(rate/100,'unit')+' × '+n+'</span>':''
-   const subtotal=rate?money(cents({rate,n})):'По запросу'
-   cost.innerHTML=unit+meterLabel(meters(row))+'<b>'+subtotal+'</b>'
-  }
-  showCost()
-  showVariant(line.firstChild,x.id,select)
-  pick.insertBefore(line,add)
-  const entry={select,amount,remove}
-  lines.push(entry)
-  const discard=()=>{
-   const index=lines.indexOf(entry)
-   lines.splice(index,1)
-   line.remove()
-   if(!lines.length)append()
-   update()
-   save()
-   lines[Math.min(index,lines.length-1)].select.focus()
-  }
-  remove.onclick=discard
-  select.oninput=()=>{
-   if(!select.value)return discard()
-   showCost()
-   update()
-   save()
-  }
-  amount.oninput=()=>{showCost();save()}
-  return select
- }
- add.onclick=()=>{
-  const select=append()
-  update()
-  select.focus()
-  select.scrollIntoView({block:"nearest"})
- }
- if(rows.length)rows.forEach(append)
- else append()
- update()
+ pick.append(paletteTrigger(x,true))
 }
 function batch(){
- $('bulkBar').hidden=mode!=='bulk'
+ $('bulkBar').hidden=mode!=='bulk'||!selected.size
  const entries=[...selected.values()].flat()
  const bad=entries.some(r=>r.v!==-1&&(!real(r)||!valid(r.n)||!valid(r.n+(cart.find(y=>y.id===r.id&&y.v===r.v)?.n||0))))
  const total=$('bulkTotal')
@@ -366,7 +299,7 @@ $('send').onclick=()=>{
   const row=cart.find(x=>x.id===r.id&&x.v===r.v)
   if(row)row.n+=r.n;else cart.push(r)
  }
- selected.clear();sync();render();basket()
+ selected.clear();sync();render();openCart()
 }
 $('more').onclick=()=>{page++;render()}
 $('favorites').onclick=()=>{onlyLiked=!onlyLiked;page=0;render()}

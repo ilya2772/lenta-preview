@@ -291,7 +291,7 @@ function productPage(x){
  }
  $('viewCart').onclick=openCart
  $('put').textContent='Добавить в заявку'
- $('put').onclick=()=>addOptions(id,[[-1,0]])
+ $('put').onclick=()=>{if(addOptions(id,[[-1,0]]))openCart()}
  if(!options.length)return
  const colors=[...new Map(options.map(([,v])=>[v.ColorID,v])).values()]
  $('multi').hidden=options.length<2
@@ -377,6 +377,7 @@ function productPage(x){
  $('put').textContent='Добавить в корзину'
  $('put').onclick=()=>{
   const entries=matrix.hidden?[[key,units.valueAsNumber]]:Array.from(matrix.querySelectorAll('input'),(el,i)=>[options[i][0],el.valueAsNumber]).filter(([,n])=>n!==0)
-  $('feedback').textContent=addOptions(id,entries)?'В корзине':error
+  if(addOptions(id,entries))openCart()
+  else $('feedback').textContent=error
  }
 }

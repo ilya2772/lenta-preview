@@ -4,6 +4,7 @@
   '/ уп.':['/ уп.','/ pack'],
   '1 уп.':['1 уп.','1 pack'],
   'Добавить вариант':['Дадаць варыянт','Add option'],
+  'Выберите цвет и укажите количество упаковок':['Выберыце колер і ўкажыце колькасць упаковак','Choose a colour and enter the number of packs'],
   'В избранном пока ничего нет':['У абраным пакуль нічога няма','No favourites yet'],
   'Нажмите на сердце рядом с изделием, чтобы сохранить его здесь.':['Націсніце на сэрца побач з вырабам, каб захаваць яго тут.','Select the heart next to a product to save it here.'],
   'Выберите изделие в каталоге и добавьте его в корзину.':['Выберыце выраб у каталогу і дадайце яго ў кошык.','Choose a product from the catalogue and add it to your basket.'],
@@ -36,7 +37,7 @@
  const inCart=new Set()
  function markBag(button){
   const present=inCart.has(button.dataset.goodId)
-  const action=present?'Удалить из корзины':button.dataset.action
+  const action=present?'Перейти в корзину':button.dataset.action
   button.title=action
   button.setAttribute('aria-label',action)
   if(present)button.setAttribute('aria-describedby',inCartHint.id)
@@ -61,7 +62,7 @@
  // с образцом, даже если у изделия нет фотографии.
  const sample=photo
  photo=x=>sample(x).replace('class="sample"','class="sample" data-good-id="'+x.id+'"')
- const list=$('list'),choices=new Map()
+ const list=$('list')
  function quickActions(){
   for(const heart of list.querySelectorAll('.heart')){
    const card=heart.parentElement
@@ -69,7 +70,7 @@
    const id=card.querySelector('[data-good-id]')?.dataset.goodId
    if(!lookup.has(id))continue
    const options=catalogRange==='#custom'?[]:productOptions(lookup.get(id))
-   const action=options.length?'Добавить в корзину':'Добавить вопрос в корзину'
+   const action=options.length?'Перейти в корзину':'Добавить вопрос в корзину'
    const button=document.createElement('button')
    button.className='quickBag bagMark'
    button.dataset.goodId=id
@@ -78,29 +79,14 @@
    const line=document.createElement('div')
    line.className='quickChoice'
    if(options.length){
-    const select=variantSelect(id,options)
-    if(choices.has(id))select.value=choices.get(id)
-    showVariant(line,id,select)
-    choices.set(id,select.value)
-    select.onchange=()=>choices.set(id,select.value)
+    line.append(paletteTrigger(lookup.get(id),false))
    }else{
     button.classList.add('inquiry')
     line.textContent=inStock.has(id)?'В наличии':'Под заказ'
    }
    button.onclick=()=>{
-    if(cart.some(row=>row.id===id)){
-     cart=cart.filter(row=>row.id!==id)
-     sync()
-     return
-    }
-    const entry=options.length?[choices.get(id),1]:[-1,0]
-    if(!addOptions(id,[entry])){
-     const warning=document.createElement('span')
-     warning.setAttribute('role','alert')
-     warning.textContent=error
-     card.querySelector('[role=alert]')?.remove()
-     card.append(warning)
-    }
+    if(!options.length&&!cart.some(row=>row.id===id))addOptions(id,[[-1,0]])
+    openCart()
    }
    card.append(button,line)
   }

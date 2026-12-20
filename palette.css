@@ -1,0 +1,57 @@
+.paletteTrigger{display:flex;align-items:center;width:100%;gap:10px;padding:12px 0;border:none;border-bottom:1px solid #ccc;font-size:14px;color:#161616;text-align:left}
+.paletteTrigger:after{content:"";width:7px;height:7px;border:solid;border-width:1px 1px 0 0;transform:rotate(45deg);margin:0 6px 0 auto}
+.paletteTrigger .count{color:#696969;font-size:12px}
+.dots{display:flex;padding-left:4px}
+.dots i,.pSelected i{border-radius:50%;width:18px;height:18px;box-shadow:inset 0 0 0 1px #0001;border:1px solid white;margin-left:-4px}
+@media(max-width:600px){.tiles .paletteTrigger{flex-wrap:wrap;gap:4px;font-size:12px}.tiles .dots{width:100%}}
+html:has(#palettePanel[open]){overflow:hidden}
+#palettePanel{margin:0 0 0 auto;max-height:none;max-width:none;width:min(520px,100%);height:100dvh;padding:0;color:#171717;--edge:30px}
+#palettePanel[open]{display:flex;flex-direction:column}
+#palettePanel::backdrop{background:#12100e60}
+.pTop,.pCaption,.pRow,.pSelected button,.pTotal .sum{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.pTop{padding:24px var(--edge) 18px;border-bottom:1px solid #e6e5e3}
+.pTop h2{font-size:23px;margin:0 0 6px;line-height:1.16;font-weight:500;letter-spacing:-.03em}
+.pTop a,.pCaption span,.pSearch{font-size:13px;color:#666}
+.pTop a:hover,.pSearch{text-decoration:underline;text-underline-offset:3px}
+.pClose,.pSearch,.pSelected button{border:0;padding:0}
+.pSearch{min-height:36px}
+.pClose{font:300 30px Inter;width:38px;height:40px}
+.pScroll{flex:1;overflow:auto;overscroll-behavior:contain;padding:18px var(--edge) 26px}
+.pImage{background:#f8f6f1;text-align:center}
+.pImage img{display:block;width:100%;height:clamp(136px,26vh,290px);object-fit:contain}
+.pNote{color:#666;text-align:center;margin:6px 0 12px;font-size:11px}
+.pCaption b{font-size:16px;font-weight:500}
+.pColor:first-letter{text-transform:uppercase}
+#palettePanel input[type=search]{width:100%;margin:6px 0;font-size:16px}
+#palettePanel .swatches{gap:4px;margin:6px 0 22px}
+#palettePanel .swatches button{position:relative;width:42px;height:42px}
+#palettePanel .swatches i{width:32px;height:32px}
+.picked:after{content:"✓";position:absolute;right:-1px;bottom:0;background:#111;color:white;border:1px solid white;border-radius:50%;font:11px/16px Inter;width:16px}
+.packOptions{margin-top:8px;display:grid;gap:6px}
+.pRow{font-size:14px;min-height:50px}
+.pRow>span:first-child{margin-right:auto;overflow-wrap:anywhere}
+button.pRow{border:1px solid #ddd;padding:12px 16px}
+button.pRow[aria-pressed=true]{border-color:#171717;background:#f8f7f3}
+.pRow[aria-pressed=true]:before{content:"✓"}
+.pSelected:not(:empty){border-top:1px solid #ddd;margin-top:12px;padding-top:10px}
+.pSelected button{font-size:13px;min-height:36px;width:100%;text-align:left}
+.pSelected span:last-child{margin-left:auto}
+.pSelected i{margin:0;flex:none}
+.pBottom{border-top:1px solid #ddd;padding:16px var(--edge) max(20px,env(safe-area-inset-bottom));background:#fff}
+.pTotal{font-size:14px;margin-bottom:14px}
+.pTotal .sum{margin:0;padding:0;border:none;font-size:16px}
+.pTotal .packMeters{font-size:14px;color:#555;margin-right:auto}
+.pAdd{width:100%;min-height:50px}
+@media(max-width:540px){
+ #palettePanel{--edge:18px}
+ .pTop{padding-block:14px}
+ .pTop h2{font-size:20px}
+ .pScroll{padding-top:12px}
+ .pImage img{height:20vh}
+ .pRow{gap:6px;font-size:13px}
+ .pRow .stepper input{width:42px}
+ .pRow .stepper button{width:34px}
+ #palettePanel .swatches{gap:2px;margin-bottom:14px}
+ #palettePanel .swatches button{width:40px;height:40px}
+ .pBottom{padding-top:12px}
+}
