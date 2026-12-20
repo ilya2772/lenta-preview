@@ -552,7 +552,17 @@ dialog:has(#archive) :is(#repeat,#edit) { width: 100%; margin-top: 8px }
 }
 
 /* Быстрый заказ и выбор упаковки в быстром просмотре */
-.bulk .pick { flex: 0 0 42%; min-width: 0; justify-content: flex-end }
+.bulk .pick { flex: 0 0 44%; min-width: 0; flex-direction: column; align-items: stretch; gap: 6px }
+.bulk .pick label { align-self: flex-end }
+.packLine { display: flex; gap: 8px; align-items: center; min-width: 0 }
+.packLine .quickChoice { flex: 1 }
+.packLine select { scroll-margin-block: 96px }
+.packLine button, .morePacks { background: transparent; border: 0; padding: 0; color: inherit }
+.removePack { flex: 0 0 36px; height: 44px; font-size: 22px; font-weight: 300 }
+.morePacks { align-self: flex-start; min-height: 36px; font-size: 14px; font-weight: 500 }
+.morePacks::before { content: "+"; margin-right: 7px; font-size: 18px; vertical-align: -1px }
+.morePacks:hover { text-decoration: underline; text-underline-offset: 3px }
+.removePack:hover { color: #a1161e }
 .pick .quickChoice { min-height: 44px; font-size: 15px; padding: 5px 0 }
 .pick input[type=number] { width: 76px; height: 44px; font-size: 16px }
 .pick input:disabled { color: #777; background: #f6f6f6 }
@@ -562,6 +572,7 @@ dialog:has(#archive) :is(#repeat,#edit) { width: 100%; margin-top: 8px }
 #previewPack .quickChoice { flex-basis: 100% }
 #previewPack button { flex: 1; min-height: 44px }
 @media(max-width:1050px){
- .bulk .pick { justify-content: flex-start }
+ .bulk .pick label { align-self: flex-start }
+ .morePacks { min-height: 44px }
  .pick .quickChoice { font-size: 14px }
 }

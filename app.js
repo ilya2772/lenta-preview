@@ -204,39 +204,89 @@ function render(hints=false){
 }
 function orderPicker(pick,x){
  const options=catalogRange==='#custom'?[]:productOptions(x)
- const row=selected.get(x.id)
+ const rows=selected.get(x.id)||[]
  if(!options.length){
   pick.innerHTML='<label><input type="checkbox"> Уточнить у менеджера</label>'
   const ask=pick.querySelector('input')
-  ask.checked=row?.v===-1
+  ask.checked=rows.length>0
   ask.onchange=()=>{
-   if(ask.checked)selected.set(x.id,{id:x.id,v:-1,n:0})
+   if(ask.checked)selected.set(x.id,[{id:x.id,v:-1,n:0}])
    else selected.delete(x.id)
    batch()
   }
   return
  }
- const select=variantSelect(x.id,options,true)
- pick.innerHTML='<div class="quickChoice"></div>'+qty()
- const amount=pick.querySelector('input')
- if(row){select.value=row.v;amount.value=row.n}
- showVariant(pick.firstChild,x.id,select)
- amount.disabled=!select.value
- pick.oninput=()=>{
-  amount.disabled=!select.value
-  if(select.value)selected.set(x.id,{id:x.id,v:select.value,n:amount.valueAsNumber})
+ const add=document.createElement('button')
+ add.className='morePacks'
+ add.textContent='Добавить вариант'
+ pick.append(add)
+ const lines=[]
+ function update(){
+  const chosen=lines.filter(line=>line.select.value)
+  const used=new Set(chosen.map(line=>line.select.value))
+  for(const {select,amount,remove} of lines){
+   amount.disabled=!select.value
+   remove.hidden=lines.length===1&&!select.value
+   for(const option of select.options)option.disabled=!option.selected&&used.has(option.value)
+  }
+  add.hidden=lines.length!==chosen.length||used.size===options.length
+ }
+ function save(){
+  const entries=lines.filter(line=>line.select.value).map(({select,amount})=>({
+   id:x.id,v:select.value,n:amount.valueAsNumber
+  }))
+  if(entries.length)selected.set(x.id,entries)
   else selected.delete(x.id)
   batch()
  }
+ function append(row){
+  const line=document.createElement('div')
+  line.className='packLine'
+  line.innerHTML='<div class="quickChoice"></div>'+qty()+'<button class="removePack" aria-label="Удалить вариант">×</button>'
+  const select=variantSelect(x.id,options,true)
+  const amount=line.querySelector('input'),remove=line.querySelector('button')
+  if(row){select.value=row.v;amount.value=row.n}
+  showVariant(line.firstChild,x.id,select)
+  pick.insertBefore(line,add)
+  const entry={select,amount,remove}
+  lines.push(entry)
+  const discard=()=>{
+   const index=lines.indexOf(entry)
+   lines.splice(index,1)
+   line.remove()
+   if(!lines.length)append()
+   update()
+   save()
+   lines[Math.min(index,lines.length-1)].select.focus()
+  }
+  remove.onclick=discard
+  select.oninput=()=>{
+   if(!select.value)return discard()
+   update()
+   save()
+  }
+  amount.oninput=save
+  return select
+ }
+ add.onclick=()=>{
+  const select=append()
+  update()
+  select.focus()
+  select.scrollIntoView({block:"nearest"})
+ }
+ if(rows.length)rows.forEach(append)
+ else append()
+ update()
 }
 function batch(){
  $('send').hidden=mode!=='bulk'
- const bad=[...selected.values()].some(r=>r.v!==-1&&(!real(r)||!valid(r.n)||!valid(r.n+(cart.find(y=>y.id===r.id&&y.v===r.v)?.n||0))))
- $('send').disabled=!selected.size||bad
- $('send').textContent=bad?'Проверьте количество упаковок':'Добавить в корзину ('+selected.size+')'
+ const entries=[...selected.values()].flat()
+ const bad=entries.some(r=>r.v!==-1&&(!real(r)||!valid(r.n)||!valid(r.n+(cart.find(y=>y.id===r.id&&y.v===r.v)?.n||0))))
+ $('send').disabled=!entries.length||bad
+ $('send').textContent=bad?'Проверьте количество упаковок':'Добавить в корзину ('+entries.length+')'
 }
 $('send').onclick=()=>{
- for(const r of selected.values()){
+ for(const r of [...selected.values()].flat()){
   const row=cart.find(x=>x.id===r.id&&x.v===r.v)
   if(row)row.n+=r.n;else cart.push(r)
  }
