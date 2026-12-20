@@ -349,7 +349,7 @@ html:has(#landing:not([hidden])){overscroll-behavior-y:none}
  margin:0 auto clamp(12px,1.1vw,22px);
  background:#f7f5f0
 }
-.pair-row a:is(:active,:focus-visible){
+.pair-row a:is(:active,:focus-visible,.touching){
  background:var(--active);
  color:var(--active-text,inherit);
  outline-offset:-4px

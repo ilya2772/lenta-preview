@@ -17,6 +17,16 @@
   'Производство флагов Беларуси':['Вытворчасць сцягоў Беларусі','Making the flags of Belarus']
  })
 
+ // На сенсорном экране :active может появиться только после отпускания.
+ for(const link of document.querySelectorAll('#news a')){
+  link.addEventListener('pointerdown',event=>{
+   if(event.pointerType==='touch'&&event.isPrimary)link.classList.add('touching')
+  })
+  for(const type of ['pointerup','pointercancel','lostpointercapture']){
+   link.addEventListener(type,()=>link.classList.remove('touching'))
+  }
+ }
+
  // Row boundaries and individual swatch edges in the 926 × 576 photo sheet.
  const grid=$('swatchGrid')
  const swatches=[
