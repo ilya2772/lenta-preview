@@ -210,11 +210,8 @@
   const onPair=rect.top<=height/2&&rect.bottom>height/2
   header.dataset.brandScene=onPair?scene:''
   hero.classList.toggle('past-title',rect.top+rect.height/2<height)
-  // White behind the fixed navigation, except over the campaign sky and the visible pair.
   const top=Math.max(0,rect.top)
   const bottom=Math.max(0,rect.bottom)
-  header.style.setProperty('--pair-top',top+'px')
-  header.style.setProperty('--pair-bottom',bottom+'px')
   const edge=scene==='cord'?'50%':'100%'
   negative.style.clipPath=scene==='lace'||top>=height||bottom===0?'inset(100%)':
    `polygon(0 ${top}px,${edge} ${top}px,${edge} ${bottom}px,0 ${bottom}px)`
