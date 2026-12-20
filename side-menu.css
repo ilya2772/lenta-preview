@@ -66,16 +66,16 @@ html:has(#sideMenu[open]){
  position:absolute;
  left:50%;
  transform:translateX(-50%);
- gap:.12em;
+ padding-bottom:.36em;
  font-size:22px;
  letter-spacing:-.04em;
  font-weight:450
 }
-#sideMenu .side-brand svg{width:.76em;fill:currentColor;stroke:none;margin-top:-.15em}
+#sideMenu .side-brand svg{position:absolute;width:78%;left:17%;top:calc(50% + .22em);stroke:none}
 #sideMenu .side-bar :is(button,select){flex:0 0 44px;justify-content:center}
 .side-bar button span{display:none}
 @media(max-width:369px){
- #sideMenu .side-brand{position:static;transform:none;margin-left:auto;font-size:clamp(18px,5.6vw,22px)}
+ #sideMenu .side-brand{position:relative;left:auto;transform:none;margin-left:auto;font-size:clamp(18px,5.6vw,22px)}
  #sideMenu .side-bar select{margin:0}
 }
 .side-content{overflow:auto;overscroll-behavior:contain;padding:22px 32px 48px}

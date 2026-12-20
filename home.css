@@ -177,12 +177,13 @@ header:has(#currencyButton[aria-expanded=true]) .currency::after{
  align-items:flex-start;
  font:350 clamp(28px,2.7vw,46px)/1 Inter,Arial,sans-serif;
  letter-spacing:-.04em;
+ padding-bottom:.36em;
  transform:translate(-50%,-50%)
 }
-.wordmark svg{width:.56em;margin:.16em 0 0 .025em}
+.wordmark svg{position:absolute;width:78%;left:17%;top:.9em}
 body:has(#landing:not([hidden])) .wordmark{
  font-size:clamp(38px,3.8vw,72px);
- top:calc(50% + (1 - var(--travel)) * .08em);
+ top:calc(50% + (1 - var(--travel)) * .04em);
  transform:translate(-50%,-50%) scale(calc(1 - .52 * var(--travel)))
 }
 .mast .menu-lines{
@@ -522,22 +523,7 @@ header[data-brand-scene=cord] .wordmark,
 }
 .story-photos figure{margin:0 auto;width:70%}
 .story-photos figure+figure{margin-top:5vw}
-.loom{position:relative}
-#loomToggle{
- position:absolute;
- right:4px;
- bottom:4px;
- width:44px;
- height:44px;
- display:grid;
- place-items:center;
- color:white;
- border:0;
- background:transparent
-}
-#loomToggle svg{width:18px;fill:currentColor;filter:drop-shadow(0 1px 3px #000)}
-#loomToggle.playing path:last-child,#loomToggle:not(.playing) path:first-child{display:none}
-.story-photos img,#loom{
+.story-photos img{
  display:block;
  width:100%;
  height:auto;
