@@ -440,7 +440,22 @@ html:has(#landing:not([hidden])){overscroll-behavior-y:none}
 }
 .story-photos figure{margin:0 auto;width:70%}
 .story-photos figure+figure{margin-top:5vw}
-.story-photos img{
+.loom{position:relative}
+#loomToggle{
+ position:absolute;
+ right:4px;
+ bottom:4px;
+ width:44px;
+ height:44px;
+ display:grid;
+ place-items:center;
+ color:white;
+ border:0;
+ background:transparent
+}
+#loomToggle svg{width:18px;fill:currentColor;filter:drop-shadow(0 1px 3px #000)}
+#loomToggle.playing path:last-child,#loomToggle:not(.playing) path:first-child{display:none}
+.story-photos img,#loom{
  display:block;
  width:100%;
  height:auto;
