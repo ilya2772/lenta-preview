@@ -1,0 +1,17 @@
+#footer{background:#f9f7f1;color:#121210;padding:clamp(64px,6.6vw,124px) 0 32px}
+#footer .columns{display:grid;grid-template-columns:repeat(4,1fr);gap:3vw;padding-inline:4.3vw}
+#footer summary{list-style:none;font:550 13px/1.3 Inter,sans-serif;letter-spacing:.065em;text-transform:uppercase;margin-bottom:20px;cursor:default}
+#footer summary::-webkit-details-marker{display:none}
+#footer :is(button,a){display:block;width:fit-content;font:400 12px/1.45 Inter,sans-serif;padding:6px 0;text-align:left}
+#footer .credit{margin:clamp(58px,6vw,112px) 0 0;text-align:center;font:450 11px/1.5 Inter,sans-serif;letter-spacing:.065em;text-transform:uppercase;color:inherit}
+@media(max-width:760px){
+ #footer{padding:24px 0}
+ #footer .columns{display:block;padding-inline:22px}
+ #footer details{border-bottom:1px solid #17171724}
+ #footer details[open]{padding-bottom:14px}
+ #footer summary{display:flex;justify-content:space-between;align-items:center;margin:0;height:56px;cursor:pointer;font-size:12px}
+ #footer summary::after{content:"";width:12px;height:12px;background:linear-gradient(currentColor,currentColor) center/100% 1px no-repeat,linear-gradient(currentColor,currentColor) center/1px 100% no-repeat}
+ #footer details[open] summary::after{background-size:100% 1px,0 0}
+ #footer :is(button,a){font-size:14px;padding:11px 0}
+ #footer .credit{margin-top:42px;font-size:10px}
+}
