@@ -81,6 +81,31 @@
  copyInk()
 
  const reduced=matchMedia('(prefers-reduced-motion: reduce)')
+ const loom=$('loom'),loomToggle=$('loomToggle')
+ let loomVisible=false,loomEnabled=!reduced.matches
+ function syncLoom(){
+  if(loomEnabled&&loomVisible&&!document.hidden)loom.play().catch(()=>{})
+  else loom.pause()
+ }
+ function loomState(){
+  loomToggle.classList.toggle('playing',!loom.paused)
+  loomToggle.setAttribute('aria-label',loom.paused?'Продолжить движение':'Приостановить движение')
+ }
+ loom.onplay=loom.onpause=loomState
+ loomToggle.onclick=()=>{
+  loomEnabled=loom.paused
+  syncLoom()
+ }
+ new IntersectionObserver(([entry])=>{
+  loomVisible=entry.isIntersecting
+  syncLoom()
+ }).observe(loom)
+ reduced.addEventListener('change',()=>{
+  loomEnabled=!reduced.matches
+  syncLoom()
+ })
+ document.addEventListener('visibilitychange',syncLoom)
+
  const hero=$('hero')
  const scenes=[...hero.querySelectorAll('.scene')]
  const controls=[...hero.querySelectorAll('[aria-controls]')]
