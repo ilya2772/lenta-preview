@@ -333,6 +333,7 @@ html:has(#landing:not([hidden])){overscroll-behavior-y:none}
  font-size:clamp(16px,2vw,34px);
  text-wrap:balance
 }
+#news a:first-child{--active:#5936a6;--active-text:white}
 #news a{padding-block:clamp(36px,6.6vw,128px) clamp(32px,5.7vw,100px)}
 #news img{
  width:74%;
@@ -350,10 +351,11 @@ html:has(#landing:not([hidden])){overscroll-behavior-y:none}
 }
 .pair-row a:is(:active,:focus-visible){
  background:var(--active);
+ color:var(--active-text,inherit);
  outline-offset:-4px
 }
 @media(hover:hover){
- .pair-row:not(:has(:focus-visible)) a:hover{background:var(--active)}
+ .pair-row:not(:has(:focus-visible)) a:hover{background:var(--active);color:var(--active-text,inherit)}
 }
 #categories{
  display:grid;
@@ -441,22 +443,7 @@ html:has(#landing:not([hidden])){overscroll-behavior-y:none}
 }
 .story-photos figure{margin:0 auto;width:70%}
 .story-photos figure+figure{margin-top:5vw}
-.loom{position:relative}
-#loomToggle{
- position:absolute;
- right:4px;
- bottom:4px;
- width:44px;
- height:44px;
- display:grid;
- place-items:center;
- color:white;
- border:0;
- background:transparent
-}
-#loomToggle svg{width:18px;fill:currentColor;filter:drop-shadow(0 1px 3px #000)}
-#loomToggle.playing path:last-child,#loomToggle:not(.playing) path:first-child{display:none}
-.story-photos img,#loom{
+.story-photos img{
  display:block;
  width:100%;
  height:auto;
