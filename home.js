@@ -76,7 +76,7 @@
  const scenes=[...hero.querySelectorAll('.scene')]
  const controls=[...hero.querySelectorAll('[aria-controls]')]
  const pause=$('rotatePairs')
- const interval=2000,turnTime=900
+ const interval=3000,turnTime=900
  let turnStarted=0
  hero.style.setProperty('--turn-time',turnTime+'ms')
  let current=0,requested=0,timer,contrastTimer,paused=false
