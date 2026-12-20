@@ -418,7 +418,6 @@ function route(){
   if(previousOrder||enteringFromList)render()
   else reset()
   $('suggest').hidden=true
-  if(!previousOrder&&hash==='#order')$('search').focus()
  }else if(!shop){
   setRange('')
   document.querySelector('aside').classList.remove('open')

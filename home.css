@@ -35,6 +35,14 @@ body:has(#landing[hidden]) header{
  border-bottom:1px solid #e6e5e3
 }
 body:has(#landing[hidden]) .negative{display:none}
+
+/* В каталоге шапка и раскрытый поиск прокручиваются вместе с товарами. */
+html:has(#shop:not([hidden])){scroll-padding-top:0}
+body:has(#shop:not([hidden])) header{
+ position:absolute;
+ contain:layout
+}
+#shop{--head:0px}
 .mast :is(button,label,a),.negative span{
  font:inherit;
  letter-spacing:inherit;
