@@ -411,6 +411,9 @@ header[data-brand-scene=cord] .wordmark,
 }
 #news a:first-child{--active:#5936a6;--active-text:white}
 #news a{padding-block:clamp(36px,6.6vw,128px) clamp(32px,5.7vw,100px)}
+@media (hover:none), (max-width:600px){
+ #news a{background:var(--active);color:var(--active-text,inherit)}
+}
 #news img{
  width:74%;
  aspect-ratio:38/50;
