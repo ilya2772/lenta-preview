@@ -174,6 +174,7 @@ body:has(#landing:not([hidden])) .wordmark{
 }
 
 /* Each diptych stays joined on the centre line, including in portrait. */
+html:has(#landing:not([hidden])){overscroll-behavior-y:none}
 #landing{max-width:none;padding:0}
 #hero{
  position:relative;
@@ -191,24 +192,28 @@ body:has(#landing:not([hidden])) .wordmark{
  overflow:hidden;
  color:#171717
 }
-#satin{--pair:url(home.media/satin.webp);background:#490907;color:white}
-.scene::before,.scene::after{
- content:'';
+#satin{color:white}
+.pair-images{position:absolute;inset:0;z-index:-1}
+#satin .pair-images{background:#490907}
+.scene img{
+ width:100%;
+ height:100%;
+ object-fit:cover;
  position:absolute;
  inset:0;
  z-index:-1;
- background:var(--pair) 25% 50% / cover no-repeat;
+ object-position:25% 50%;
  clip-path:inset(0 50% 0 0)
 }
-.scene::after{
- background-position-x:75%;
+.scene img + img{
+ object-position:75% 50%;
  clip-path:inset(0 0 0 50%)
 }
-#satin::before{filter:brightness(.88)}
-#satin::after{filter:brightness(.94)}
+#satin img:first-child{filter:brightness(.88)}
+#satin img + img{filter:brightness(.94)}
 #landing img{max-width:100%}
-#lace{--pair:url(home.media/lace.webp);background:#eee3cf}
-#cord{--pair:url(home.media/cord.webp);background:linear-gradient(to right,#071327 50%,#eee6da 50%)}
+#lace .pair-images{background:#eee3cf}
+#cord .pair-images{background:linear-gradient(to right,#071327 50%,#eee6da 50%)}
 #landing :is(h1,h2){
  font:400 clamp(36px,5.25vw,96px)/1.12 Lora,Georgia,serif;
  letter-spacing:-.03em;
@@ -219,22 +224,24 @@ body:has(#landing:not([hidden])) .wordmark{
  text-align:center;
  padding:0 var(--pad);
 }
-#landing .scene :is(h1,h2),.turn-caption{
+#landing .scene :is(h1,h2){
  font:400 clamp(23px,2.42vw,48px)/1.2 Lora,Georgia,serif;
  letter-spacing:0;
  -webkit-font-smoothing:antialiased
 }
-.turn-caption{
- position:absolute;
- top:50%;
- left:50%;
- transform:translate(-50%,-50%);
- white-space:nowrap;
- z-index:2;
- pointer-events:none
-}
 #hero[data-current=lace]{color:#171717}
-#hero.turning .collection{visibility:hidden}
+.scene.incoming{z-index:1}
+.turning .pair-images{
+ transform-origin:bottom;
+ animation:fold-pair var(--turn-time) cubic-bezier(.65,0,.25,1) both
+}
+.turning .incoming .pair-images{
+ transform-origin:top;
+ animation-name:open-pair
+}
+.turning .scene:not(.incoming) .collection{visibility:hidden}
+@keyframes open-pair{from{transform:scaleY(0)}to{transform:scaleY(1)}}
+@keyframes fold-pair{from{transform:scaleY(1)}to{transform:scaleY(0)}}
 #hero.past-title .collection :is(h1,h2){visibility:hidden}
 .collection::after{
  content:"";
@@ -262,7 +269,7 @@ body:has(#landing:not([hidden])) .wordmark{
 }
 .catalog-entry,.pair-picker,#rotatePairs{
  position:absolute;
- bottom:clamp(10px,2.1svh,32px);
+ bottom:clamp(8px,1.1svh,20px);
  z-index:2;
  font:350 clamp(13px,1vw,17px)/1.5 Inter,Arial,sans-serif
 }
@@ -279,13 +286,16 @@ body:has(#landing:not([hidden])) .wordmark{
  color:inherit;
  font-weight:400
 }
-.pair-picker button{opacity:.55}
+.pair-picker button{opacity:.45}
+@media(min-width:980px){
+ #hero .pair-picker button{width:36px;font-size:15px}
+}
 .pair-picker button:is(:hover,:focus-visible,[aria-pressed=true]){opacity:1}
 #rotatePairs{right:calc(var(--pad) - 12px)}
 #rotatePairs svg{width:16px;fill:none;stroke:currentColor;stroke-width:1.75}
 #rotatePairs:not(.paused) path:last-child,#rotatePairs.paused path:first-child{display:none}
 #hero[data-current=cord] #rotatePairs{color:#090909}
-#cord h2,#hero[data-current=cord] :is(.turn-caption,.pair-picker button:nth-child(2)){
+#cord h2,#hero[data-current=cord] .pair-picker button:nth-child(2){
  background-image:linear-gradient(to right,white 50%,#090909 50%);
  background-clip:text;
  -webkit-text-fill-color:transparent
@@ -298,9 +308,9 @@ body:has(#landing:not([hidden])) .wordmark{
  #hero #rotatePairs{display:none}
 }
 @media(orientation:portrait){
- #satin::after{background-position-x:80%}
- #lace::after{background-position-x:88%}
- #cord::after{background-position-x:55%}
+ #satin img + img{object-position:80% 50%}
+ #lace img + img{object-position:88% 50%}
+ #cord img + img{object-position:55% 50%}
 }
 
 /* The entire half is a link. Its photograph and caption stay still. */

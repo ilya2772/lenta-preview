@@ -76,61 +76,59 @@
  const scenes=[...hero.querySelectorAll('.scene')]
  const controls=[...hero.querySelectorAll('[aria-controls]')]
  const pause=$('rotatePairs')
- const caption=document.createElement('span')
- caption.className='turn-caption'
- caption.setAttribute('aria-hidden','true')
- let current=0,frame=0,timer,paused=false
+ const interval=2000,turnTime=900
+ let turnStarted=0
+ hero.style.setProperty('--turn-time',turnTime+'ms')
+ let current=0,requested=0,timer,contrastTimer,paused=false
+ const ready=scenes.map(scene=>Promise.all([...scene.querySelectorAll('img')].map(img=>img.decode()))
+  .then(()=>true,()=>false))
 
- function schedule(){
+ function schedule(delay=interval){
   clearTimeout(timer)
   if(paused||reduced.matches||document.hidden||$('landing').hidden)return
   timer=setTimeout(()=>{
    if(scrollY>0||document.querySelector('dialog[open]')||
       hero.querySelector('.collection:focus,.pair-picker :focus-visible'))schedule()
    else selectPair((current+1)%scenes.length)
-  },6000)
+  },delay)
  }
  function settle(){
-  cancelAnimationFrame(frame)
-  frame=0
+  clearTimeout(contrastTimer)
   scenes.forEach((scene,i)=>{
    scene.hidden=i!==current
-   scene.style.removeProperty('transform')
+   scene.classList.remove('incoming')
   })
   hero.classList.remove('turning')
   hero.dataset.current=scenes[current].id
-  caption.remove()
   updateHeader()
-  schedule()
+  if(requested!==current)selectPair(requested)
+  else schedule(turnStarted?Math.max(0,interval-(performance.now()-turnStarted)):interval)
+  turnStarted=0
  }
- function selectPair(index){
-  if(frame)settle()
+ async function selectPair(index){
+  requested=index
+  clearTimeout(timer)
+  if(hero.classList.contains('turning'))return
   if(index===current){schedule();return}
-  const previous=scenes[current],next=scenes[index]
-  const forward=index===(current+1)%scenes.length
+  const loaded=await ready[index]
+  if(index!==requested||index===current)return
+  if(!loaded){requested=current;schedule();return}
   current=index
   controls.forEach((button,i)=>button.setAttribute('aria-pressed',i===index))
-  if(reduced.matches){settle();return}
-  clearTimeout(timer)
+  if(reduced.matches||document.hidden||$('landing').hidden){settle();return}
+  const next=scenes[index]
+  turnStarted=performance.now()
   next.hidden=false
-  previous.style.transformOrigin=forward?'top':'bottom'
-  next.style.transformOrigin=forward?'bottom':'top'
-  caption.textContent=next.querySelector('h1,h2').textContent
-  hero.append(caption)
+  next.classList.add('incoming')
   hero.classList.add('turning')
-  const start=performance.now()
-  function advance(now){
-   const t=Math.max(0,Math.min(1,(now-start)/510))
-   if(t===1){settle();return}
-   const part=1-(1-t)**3
-   previous.style.transform='scaleY('+(1-part)+')'
-   next.style.transform='scaleY('+part+')'
-   hero.dataset.current=part<.5?previous.id:next.id
+  contrastTimer=setTimeout(()=>{
+   hero.dataset.current=next.id
    updateHeader()
-   frame=requestAnimationFrame(advance)
-  }
-  advance(start)
+  },turnTime*.22)
  }
+ hero.addEventListener('animationend',event=>{
+  if(event.animationName==='open-pair')settle()
+ })
  controls.forEach((button,i)=>button.onclick=()=>selectPair(i))
  pause.onclick=()=>{
   paused=!paused
@@ -149,15 +147,11 @@
   const rect=hero.getBoundingClientRect()
   hero.classList.toggle('past-title',rect.top+rect.height/2<header.offsetHeight)
   header.style.setProperty('--paper-start',Math.max(0,rect.bottom)+'px')
-  // During a change both dark regions can intersect the navigation.
-  const regions=['0 0']
-  for(const scene of scenes){
-   if(scene.hidden||scene.id==='lace')continue
-   const {top,bottom}=scene.getBoundingClientRect()
-   const edge=scene.id==='cord'?'50%':'100%'
-   regions.push('0 '+top+'px',edge+' '+top+'px',edge+' '+bottom+'px','0 '+bottom+'px')
-  }
-  negative.style.clipPath=regions.length===1?'inset(100%)':'polygon('+regions.join(',')+')'
+  const scene=hero.dataset.current
+  // The mobile wordmark extends below the navigation row.
+  const edge=scene==='cord'?'50%':'100%'
+  negative.style.clipPath=scene==='lace'?'inset(100%)':
+   `polygon(0 0,${edge} 0,${edge} var(--paper-start),0 var(--paper-start))`
  }
  addEventListener('scroll',updateHeader,{passive:true})
  addEventListener('resize',updateHeader)
