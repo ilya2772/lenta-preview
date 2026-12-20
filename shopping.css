@@ -590,6 +590,10 @@ dialog:has(#archive) :is(#repeat,#edit) { width: 100%; margin-top: 8px }
  font-variant-numeric: tabular-nums
 }
 .packPrice b { margin-left: auto; font-size: 15px; font-weight: 550; color: #171717 }
+.packMeters { margin-left: auto; font-size: 15px; font-weight: 500; color: #333; white-space: nowrap }
+.packPrice .packMeters + b, #bulkTotal .packMeters + b { margin-left: 0 }
+.packMeters + b { border-left: 1px solid #ccc; padding-left: 10px; white-space: nowrap }
+#bulkTotal .packMeters { font-size: inherit }
 .askPrice { display: none; font-size: 13px; color: #555; text-align: right }
 .pick:has(input:checked) .askPrice { display: block }
 #bulkBar {

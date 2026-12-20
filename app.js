@@ -265,10 +265,11 @@ function orderPicker(pick,x){
    const n=amount.valueAsNumber
    cost.hidden=!select.value||!valid(n)
    if(cost.hidden){cost.replaceChildren();return}
-   const rate=price({id:x.id,v:select.value})
-   cost.innerHTML=rate
-    ? '<span>'+money(rate/100,'unit')+' × '+n+'</span><b>'+money(cents({rate,n}))+'</b>'
-    : 'По запросу'
+   const row={id:x.id,v:select.value,n}
+   const rate=price(row)
+   const unit=rate?'<span>'+money(rate/100,'unit')+' × '+n+'</span>':''
+   const subtotal=rate?money(cents({rate,n})):'По запросу'
+   cost.innerHTML=unit+meterLabel(meters(row))+'<b>'+subtotal+'</b>'
   }
   showCost()
   showVariant(line.firstChild,x.id,select)
@@ -310,7 +311,7 @@ function batch(){
  const bad=entries.some(r=>r.v!==-1&&(!real(r)||!valid(r.n)||!valid(r.n+(cart.find(y=>y.id===r.id&&y.v===r.v)?.n||0))))
  const total=$('bulkTotal')
  total.hidden=!entries.length||bad
- total.innerHTML=total.hidden?'':amount(entries.map(r=>({...r,rate:price(r)})))
+ total.innerHTML=total.hidden?'':amount(entries.map(r=>({...r,rate:price(r)})),true)
  $('send').disabled=!entries.length||bad
  $('send').textContent=bad?'Проверьте количество упаковок':'Добавить в корзину ('+entries.length+')'
 }

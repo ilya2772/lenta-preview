@@ -17,13 +17,17 @@ function money(n,format='amount'){
 const cents=r=>r.rate?Math.round(r.rate*r.n/100):null
 const snap=()=>cart.map(r=>({...r,rate:price(r)}))
 const packs=rows=>rows.reduce((n,r)=>n+r.n,0)
-function amount(rows){
+function meterLabel(length){
+ return length>0?'<span class="packMeters">'+length.toLocaleString('ru')+' м</span>':''
+}
+function amount(rows,showMeters=false){
  const known=rows.filter(r=>r.rate)
- return '<div class="sum"><span>'+(known.length===rows.length?'Итого':known.length?'По известным ценам':'Стоимость')+'</span><b>'+(known.length?money(known.reduce((n,r)=>n+cents(r),0)):'По запросу')+'</b></div>'+
+ const length=showMeters?meterLabel(rows.reduce((sum,r)=>sum+meters(r),0)):''
+ return '<div class="sum"><span>'+(known.length===rows.length?'Итого':known.length?'По известным ценам':'Стоимость')+'</span>'+length+'<b>'+(known.length?money(known.reduce((n,r)=>n+cents(r),0)):'По запросу')+'</b></div>'+
  (known.length!==rows.length?'<p>Без цены · '+(rows.length-known.length)+'. Уточнит менеджер.</p>':'')
 }
 function meters(r){
- const m=real(r)?.pack.match(/^([\d ,.]+)\s*м\.?$/i)
+ const m=real(r)?.pack.replace(/\s/g,'').match(/^(\d+(?:[,.]\d+)?)м\.?$/i)
  return m?decimal(m[1])*r.n:0
 }
 function describe(r){
