@@ -30,7 +30,7 @@ const sizeText=x=>x.size||'Размер неизвестен'
 const reviewNote=x=>x.review?'<em>Сверить · '+(x.code?'код '+esc(x.code):'ID '+esc(x.id.slice(0,8)))+'</em>':''
 const info=x=>'<b>'+esc(title(x.name))+'</b><span class="meta">Арт. '+esc(x.art)+' · Рис. '+esc(x.fig)+'</span>'+reviewNote(x)
 
-function tileCaption(x){
+function catalogCaption(x){
  const fields=[['Артикул',x.art],['Рисунок',x.fig]]
  // Размеры в данных и фильтрах остаются в сантиметрах.
  const parts=[...x.size.matchAll(/N(\d+)|(Ширина|Длина|Высота|Диаметр): ([\d ,]+) см\./g)]
@@ -107,7 +107,7 @@ function suggestions(rows){
  ;[...box.children].forEach((btn,i)=>btn.onclick=()=>{
   box.hidden=true
   if(has){remember();detail(rows[i])}
-  else{$('search').value=recent[i];if(!ranges[location.hash])location.hash='catalog';page=0;render()}
+  else{$('search').value=recent[i];if(!ranges[location.hash]&&!isOrder(location.hash))location.hash='catalog';page=0;render()}
  })
 }
 document.addEventListener('pointerdown',e=>{if(!e.target.closest('#suggest,.find'))$('suggest').hidden=true})
@@ -136,10 +136,35 @@ const checkedLabel=checkedAt?new Date(checkedAt).toLocaleString('ru-RU',{
 const custom=DATA.filter(x=>!inStock.has(x.id))
 const ranges={'#stock':stock,'#custom':custom}
 let catalogRange=''
+const orderTabs=[...document.querySelectorAll('#wholesale nav a')]
+const isOrder=hash=>orderTabs.some(link=>link.hash===hash)
+let orderHash=''
+function wholesaleRows(rows){
+ $('heading').textContent='Для оптовиков'
+ const available=rows.filter(x=>inStock.has(x.id))
+ const counts=[rows.length,available.length,rows.length-available.length]
+ orderTabs.forEach((link,i)=>{
+  link.querySelector('span').textContent=counts[i]
+  if(link.hash===orderHash)link.setAttribute('aria-current','page')
+  else link.removeAttribute('aria-current')
+ })
+ $('stockNote').textContent=demoStock?'Демо-данные. Наличие и количество подтвердит менеджер.':
+  stockFresh?'Проверено · '+checkedLabel+' · Количество подтвердит менеджер.':'Наличие не подтверждено. Можно оставить запрос менеджеру.'
+ if(orderHash==='#order/stock')return available
+ if(orderHash==='#order/custom')return rows.filter(x=>!inStock.has(x.id))
+ return rows
+}
+function availabilityLabel(x){
+ const ready=inStock.has(x.id)
+ return '<span class="supply'+(ready?' ready':'')+'">'+(ready?'В наличии':'Под заказ')+'</span>'
+}
+function requestOnly(x){
+ return !inStock.has(x.id)&&(!!orderHash||catalogRange==='#custom')
+}
+
 const rangeTitles={'#stock':'В наличии','#custom':'Под заказ'}
 function setRange(hash){
  if(catalogRange===hash)return
- if(hash==='#custom'||catalogRange==='#custom')selected.clear()
  catalogRange=hash
  const items=ranges[hash]
  for(const [id,field] of [['type','type'],['cat','cats'],['use','uses']]){
@@ -164,13 +189,15 @@ function render(hints=false){
   if(available)$('axis').value=available.value
   if(s||upper){$('size').value='';$('upper').value='';return render()}
  }
- const rows=subset.filter(x=>(!onlyLiked||liked.has(x.id))&&(!u||x.uses.includes(u))&&(!c||x.cats.includes(c))&&
+ let rows=subset.filter(x=>(!onlyLiked||liked.has(x.id))&&(!u||x.uses.includes(u))&&(!c||x.cats.includes(c))&&
  (upper?measure(x,a)>=decimal(s)&&measure(x,a)<=decimal(upper):!s||measure(x,a)===decimal(s))).filter(x=>{
   if(!term)return true
   const rank=searchRank(index.get(x.id),term,code)
   if(rank)ranks.set(x.id,rank)
   return rank>0
  })
+ $('wholesale').hidden=!orderHash
+ if(orderHash)rows=wholesaleRows(rows)
  const sort=$('sort').selectedIndex
  rows.sort((x,y)=>{
   if(sort===1||sort===2)return collator.compare(sort===1?x.name:x.art,sort===1?y.name:y.art)
@@ -206,9 +233,10 @@ function render(hints=false){
  const list=$('list')
  list.className=mode
  list.innerHTML=shown.map(x=>'<div class="piece"><a class="product" href="#product/'+x.id+'">'+photo(x)+
- (mode==='tiles'?tileCaption(x):'<span>'+info(x)+'</span><span class="meta">'+esc(sizeText(x))+'</span>')+'</a>'+
+ (mode==='compact'?'<span>'+info(x)+'</span><span class="meta">'+esc(sizeText(x))+'</span>':
+  mode==='bulk'?'<div class="bulkInfo">'+catalogCaption(x)+availabilityLabel(x)+'</div>':catalogCaption(x))+'</a>'+
  (mode==='bulk'?'<div class="pick"></div>':'<button class="heart" aria-label="Избранное" aria-pressed="'+liked.has(x.id)+'">'+(liked.has(x.id)?'♥':'♡')+'</button>')+'</div>').join('')||
- (catalogRange==='#stock'&&!demoStock&&!stockFresh?
+ ((catalogRange==='#stock'||orderHash==='#order/stock')&&!demoStock&&!stockFresh?
  '<div><p>Данные о наличии временно недоступны. Можно посмотреть весь ассортимент или оставить заявку.</p><a class="primary" href="#catalog">Все изделия</a></div>':
  '<h2>Нет изделий</h2><p>'+(c==='68'?'Этот раздел пуст.':'Измените условия поиска или сбросьте фильтры.')+'</p><button id="reset">Показать всё</button>')
  list.querySelectorAll('.piece').forEach((el,i)=>{
@@ -235,7 +263,7 @@ function render(hints=false){
  batch()
 }
 function orderPicker(pick,x){
- const options=catalogRange==='#custom'?[]:productOptions(x)
+ const options=requestOnly(x)?[]:productOptions(x)
  const rows=selected.get(x.id)||[]
  if(!options.length){
   pick.innerHTML='<label><input type="checkbox"> Уточнить у менеджера</label><span class="askPrice">По запросу</span>'
@@ -342,7 +370,15 @@ $('send').onclick=()=>{
 }
 $('more').onclick=()=>{page++;render()}
 $('favorites').onclick=()=>{onlyLiked=!onlyLiked;page=0;render()}
-for(const k of ['tiles','compact','bulk'])$(k).onclick=()=>{mode=k;if(k!=='bulk')writePref('view',k);render()}
+$('bulk').onclick=()=>{
+ if(!orderHash)location.hash=catalogRange?'#order/'+catalogRange.slice(1):'#order'
+}
+for(const k of ['tiles','compact'])$(k).onclick=()=>{
+ mode=k
+ writePref('view',k)
+ if(orderHash)location.hash=orderHash==='#order'?'#catalog':'#'+orderHash.split('/')[1]
+ else render()
+}
 function reset(){
  window.catalogCategories?.reset()
  filters.forEach(k=>$(k).value=k==='axis'?'Ширина':'')
@@ -386,9 +422,9 @@ const error='Введите целое число упаковок от 1 до 9
 function detail(x){
  show(photo(x)+'<small>'+esc(x.type)+'</small><h2>'+esc(title(x.name))+'</h2><p>Арт. '+esc(x.art)+' · Рис. '+esc(x.fig)+'<br>'+esc(sizeText(x))+'<br>GoodID '+esc(x.id)+'</p>'+
  '<details><summary>Исходные разделы · '+x.paths.length+'</summary>'+x.paths.map(p=>'<p>'+esc(p)+'</p>').join('')+'</details>'+
- (catalogRange==='#stock'?(demoStock?'':'<p>В наличии</p>'):catalogRange==='#custom'?'<p>Под заказ</p>':x.review?'<p class="warn">Нужна сверка. Совпадают артикул, рисунок и размер. Код формы заказа '+esc(x.code||'неизвестен')+'.</p>':
+ (catalogRange==='#stock'?(demoStock?'':'<p>В наличии</p>'):requestOnly(x)?'<p>Под заказ</p>':x.review?'<p class="warn">Нужна сверка. Совпадают артикул, рисунок и размер. Код формы заказа '+esc(x.code||'неизвестен')+'.</p>':
  '<div id="previewPack"></div>')+
- '<p><a class="full" href="#product/'+x.id+'">Подробнее о товаре ↗</a></p><div class="actions"><button id="ask">'+(catalogRange==='#custom'?'Добавить в заявку':'Задать вопрос')+'</button><button id="go">В корзину →</button></div>')
+ '<p><a class="full" href="#product/'+x.id+'">Подробнее о товаре ↗</a></p><div class="actions"><button id="ask">'+(requestOnly(x)?'Добавить в заявку':'Задать вопрос')+'</button><button id="go">В корзину →</button></div>')
  modal.classList.add('drawer')
  const pack=$('previewPack'),options=productOptions(x)
  if(pack&&options.length){
@@ -422,7 +458,7 @@ function route(){
   return
  }
  const collection=collectionsByHash.get(hash)
- const shop=hash==='#catalog'||hash==='#order'||!!collection||!!ranges[hash]
+ const shop=hash==='#catalog'||isOrder(hash)||!!collection||!!ranges[hash]
  const product=lookup.get(hash.split('#product/')[1])
  const returning=!$('item').hidden
  $('item').hidden=!product
@@ -434,27 +470,39 @@ function route(){
   window.scrollTo(0,0)
   return
  }
+ const enteringFromList=!$('shop').hidden
  $('landing').hidden=shop
  $('shop').hidden=!shop
  document.title=shop?'Лента · Каталог':'Лента · Текстильная фабрика'
- if(!shop||hash==='#order'){
+ const previousOrder=orderHash
+ orderHash=isOrder(hash)?hash:''
+ if(previousOrder&&!orderHash)mode=readPref('view','tiles')
+ if(orderHash){
+  setRange('')
+  mode='bulk'
+  document.querySelector('aside').classList.remove('open')
+  if(!returning||previousOrder!==orderHash)page=0
+  if(previousOrder||enteringFromList)render()
+  else reset()
+  $('suggest').hidden=true
+  if(!previousOrder&&hash==='#order')$('search').focus()
+ }else if(!shop){
   setRange('')
   document.querySelector('aside').classList.remove('open')
-  if(hash==='#order')mode='bulk'
   reset()
   $('suggest').hidden=true
-  if(hash==='#order')$('search').focus()
  }else if(ranges[hash]&&(!returning||catalogRange!==hash)){
   setRange(hash)
   mode=readPref('view','tiles')
-  reset()
- }else if(!ranges[hash]&&catalogRange){
+  if(previousOrder){page=0;render()}
+  else reset()
+ }else if(!ranges[hash]&&(catalogRange||previousOrder)){
   setRange('')
   render()
  }
  if(collection&&!returning)selectCollection(collection.type,collection.use,collection.category)
  const target=shop?null:document.getElementById(hash.slice(1))
- if(returning&&shop&&hash!=='#order')window.scrollTo(0,catalogY)
+ if(returning&&shop)window.scrollTo(0,catalogY)
  else if(target)target.scrollIntoView()
  else window.scrollTo(0,0)
 }
@@ -518,6 +566,6 @@ $('menu').onclick=()=>{
  }
 }
 $('search').addEventListener('input',()=>{
- if(!ranges[location.hash]&&location.hash!=='#catalog')location.hash='catalog'
+ if(!ranges[location.hash]&&!isOrder(location.hash)&&location.hash!=='#catalog')location.hash='catalog'
  window.scrollTo(0,0)
 })

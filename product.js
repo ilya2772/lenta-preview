@@ -211,7 +211,7 @@ function ribbonFilter(profile,hex){
  </filter></svg>`
 }
 function productPage(x){
- const id=x.id,d=DETAILS[id],options=catalogRange==='#custom'&&!inStock.has(id)?[]:productOptions(x)
+ const id=x.id,d=DETAILS[id],options=requestOnly(x)?[]:productOptions(x)
  document.title=title(x.name)+' · '+x.art+' — Лента'
  const files=[...new Set([PHOTOS[id],...(d?.gallery||[])].filter(Boolean))]
  const previous=readPref('viewed',[]).filter(i=>i!==id&&lookup.has(i))
@@ -220,7 +220,7 @@ function productPage(x){
  const extra=DATA.filter(y=>y.type!==x.type&&PHOTOS[y.id]&&y.uses.some(u=>x.uses.includes(u)))
  const strip=(name,rows)=>rows.length?'<h2>'+name+'</h2><div class="strip">'+rows.slice(0,4).map(y=>'<a href="#product/'+y.id+'">'+photo(y)+info(y)+'</a>').join('')+'</div>':''
  const foldout=(name,value)=>value?'<details><summary>'+name+'</summary><p>'+esc(value)+'</p></details>':''
- $('item').innerHTML=`<div class="crumb"><a href="#home">Главная</a>　/　<a href="${catalogRange||'#catalog'}">${rangeTitles[catalogRange]||'Каталог'}</a>　/　<button id="family">${esc(x.type)}</button></div>
+ $('item').innerHTML=`<div class="crumb"><a href="#home">Главная</a>　/　<a href="${orderHash||catalogRange||'#catalog'}">${orderHash?'Для оптовиков':rangeTitles[catalogRange]||'Каталог'}</a>　/　<button id="family">${esc(x.type)}</button></div>
  <div class="spread"><div class="gallery">${files.length?`<div class="gallery-photo"><button id="enlarge" aria-label="Увеличить"><img id="big" src="photos/${files[0]}" alt="${esc(title(x.name)).replaceAll('"','&quot;')}"></button>
  ${files.length>1?'<button class="gallery-step prev" aria-label="Назад">‹</button><button class="gallery-step next" aria-label="Вперёд">›</button>':''}</div><div class="thumbs">${files.map((f,i)=>'<button aria-label="Фото '+(i+1)+'"><img alt="" src="photos/'+f+'"></button>').join('')}</div>`:'Фотография пока недоступна'}</div>
  <div class="buy">
