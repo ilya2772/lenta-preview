@@ -69,12 +69,18 @@ function productPage(x){
  $('item').innerHTML=`<div class="crumb"><a href="#home">Главная</a>　/　<a href="${catalogRange||'#catalog'}">${rangeTitles[catalogRange]||'Каталог'}</a>　/　<button id="family">${esc(x.type)}</button></div>
  <div class="spread"><div class="gallery">${files.length?`<div class="gallery-photo"><button id="enlarge" aria-label="Увеличить"><img id="big" src="photos/${files[0]}" alt="${esc(title(x.name)).replaceAll('"','&quot;')}"></button>
  ${files.length>1?'<button class="gallery-step prev" aria-label="Назад">‹</button><button class="gallery-step next" aria-label="Вперёд">›</button>':''}</div><div class="thumbs">${files.map((f,i)=>'<button aria-label="Фото '+(i+1)+'"><img alt="" src="photos/'+f+'"></button>').join('')}</div>`:'Фотография пока недоступна'}</div>
- <div class="buy"><button id="like" aria-label="Избранное"></button><h1>${esc(title(x.name))}</h1>
- <p>Арт. ${esc(x.art)}　·　Рис. ${esc(x.fig)}<br>${esc(sizeText(x))}</p>
- <div id="options"></div><div class="orderline"><button class="primary" id="put"></button><button id="viewCart">Корзина ↗</button></div>
- <p id="feedback" role="status"></p><p>${x.review?'Требуется сверка похожих карточек. '+esc(x.code||''):d?'Данные сайта от '+d.date+'. Наличие и цену подтвердит менеджер.':'Подробные данные ещё не загружены.'} Черновик без отправки.</p>
+ <div class="buy">
+ <h1>${esc(title(x.name))}</h1>
+ <p class="product-size">${esc(sizeText(x))}</p>
+ <div id="price" aria-live="polite">Цена по запросу</div>
+ <p class="product-code">Арт. ${esc(x.art)}　·　Рис. ${esc(x.fig)}</p>
+ <div id="options"></div>
+ <div class="orderline"><button class="primary" id="put"></button><button id="like" aria-label="Избранное"></button></div>
+ <div class="product-links"><button id="multi" hidden>Заказать несколько вариантов</button><button id="viewCart">Корзина ↗</button></div>
+ <p id="feedback" role="status"></p>
  ${foldout('Описание',d?.desc)}${d?.desc==='Разрывная нагрузка (не менее) 1500Н (1500кг)'?'<p class="warn">Значения нагрузки в данных фабрики не согласуются. Уточните их перед заказом.</p>':''}${foldout('Характеристики',[d?.material&&'Состав: '+d.material,x.size,'Артикул: '+x.art,'Рисунок: '+x.fig].filter(Boolean).join(' · '))}
  ${foldout('Применение',x.uses.join(', '))}
+ <p class="product-note">${x.review?'Требуется сверка похожих карточек. '+esc(x.code||''):d?'Данные сайта от '+d.date+'. Наличие и цену подтвердит менеджер.':'Подробные данные ещё не загружены.'} Черновик без отправки.</p>
  <p><a target="_blank" rel="noopener" href="https://www.lentabel.by/Shop/OneGood?GoodID=${id}">Карточка фабрики ↗</a></p></div></div>
  ${strip('Похожие изделия',related)}${strip('Для тех же задач',extra)}${strip('Недавно смотрели',previous.map(i=>lookup.get(i)))}`
  $('family').onclick=()=>browse(x.type)
@@ -109,43 +115,88 @@ function productPage(x){
  $('put').onclick=()=>addOptions(id,[[-1,0]])
  if(!options.length)return
  const colors=[...new Map(options.map(([,v])=>[v.ColorID,v])).values()]
- $('options').innerHTML=`<div id="single"><b id="color"></b><input id="tone" type="search" placeholder="Название или код цвета" aria-label="Найти цвет"><div class="swatches"></div><p id="toneNote">Фото показывают разные оттенки изделия.</p>
- <label>Фасовка и рисунок<select id="pack"></select></label><p id="price"></p>
- <label>Количество упаковок ${qty()}</label></div>
- <button id="multi">Заказать несколько вариантов</button><div id="matrix" hidden></div>`
+ $('multi').hidden=options.length<2
+ $('options').innerHTML=`<div id="single">
+ <div class="color-heading"><span id="color"></span><button id="findTone" aria-expanded="false" aria-controls="tone">Найти цвет</button></div>
+ <input id="tone" hidden type="search" placeholder="Название или код цвета" aria-label="Найти цвет">
+ <div class="swatches" role="group" aria-labelledby="color"></div><p id="toneNote" hidden>Нет совпадений. Введите другой код или название.</p>
+ <div class="pack-heading">Фасовка</div><div id="pack" role="group" aria-label="Фасовка и рисунок"></div>
+ <div class="quantity-row"><label for="units">Количество упаковок</label><div class="stepper">
+ <button aria-label="Уменьшить">−</button><input id="units" type="number" min="1" max="99999" value="1"><button aria-label="Увеличить">+</button>
+ </div></div></div><div id="matrix" hidden></div>`
+ $('findTone').onclick=()=>{
+  const field=$('tone')
+  field.hidden=!field.hidden
+  $('findTone').setAttribute('aria-expanded',!field.hidden)
+  if(field.hidden){field.value='';field.oninput()}else field.focus()
+ }
+ const units=$('units')
+ units.previousElementSibling.onclick=()=>units.stepDown()
+ units.nextElementSibling.onclick=()=>units.stepUp()
  const matrix=$('matrix')
  matrix.innerHTML=options.map(([,v])=>'<label>'+colorSample(v)+'<span>'+esc(labelVariant(v))+'</span>'+qty(0)+'</label>').join('')
  matrix.querySelectorAll('input').forEach(el=>el.min=0)
+ function matrixPrice(){
+  const rows=Array.from(matrix.querySelectorAll('input'),(el,i)=>({n:el.valueAsNumber,rate:price({id,v:options[i][0]})})).filter(r=>valid(r.n))
+  $('price').innerHTML=rows.some(r=>!r.rate)?'Цена по запросу':'Итого · '+money(rows.reduce((sum,r)=>sum+cents(r),0))
+ }
+ matrix.oninput=matrixPrice
  $('multi').onclick=()=>{
   matrix.hidden=!matrix.hidden
   $('single').hidden=!matrix.hidden
+  if(matrix.hidden)showPrice();else matrixPrice()
   $('multi').textContent=matrix.hidden?'Заказать несколько вариантов':'← Один вариант'
   $('feedback').textContent=''
  }
  const box=document.querySelector('.swatches')
- box.innerHTML=colors.map(v=>'<button title="'+esc(v.ColorName).replaceAll('"','&quot;')+'">'+colorSample(v)+esc(v.ColorID)+'</button>').join('')
+ const pack=$('pack')
+ let key=document.querySelector('#list .piece:has([data-good-id="'+id+'"]) .quickChoice select')?.value
+ function showPrice(){
+  const rate=price({id,v:key})
+  $('price').innerHTML=rate?money(rate/100,'unit')+' <small>/ упаковка</small>':'Цена по запросу'
+ }
+ function choosePack(value){
+  key=value
+  for(const btn of pack.children)btn.setAttribute('aria-pressed',btn.value===key)
+  $('feedback').textContent=''
+  showPrice()
+ }
+ function chooseColor(color){
+  const previous=d.variants[key]
+  $('color').textContent='Цвет — '+(color.ColorName||color.ColorID)
+  for(const btn of box.children)btn.setAttribute('aria-pressed',btn.value===color.ColorID)
+  const choices=options.filter(([,v])=>v.ColorID===color.ColorID)
+  pack.replaceChildren()
+  for(const [value,v] of choices){
+   const button=document.createElement('button')
+   button.value=value
+   button.textContent=choices.filter(([,other])=>other.pack===v.pack).length>1?packLabel(v):v.pack
+   button.title=packLabel(v)
+   button.onclick=()=>choosePack(value)
+   pack.append(button)
+  }
+  const match=choices.find(([value])=>value===key)||choices.find(([,v])=>v.pack===previous?.pack)
+  choosePack((match||choices[0])[0])
+ }
+ for(const v of colors){
+  const button=document.createElement('button')
+  button.title=v.ColorName||v.ColorID
+  button.setAttribute('aria-label',button.title)
+  button.value=v.ColorID
+  button.innerHTML=colorSample(v)
+  if(!v.ColorHex)button.firstChild.textContent=v.ColorID
+  button.onclick=()=>chooseColor(v)
+  box.append(button)
+ }
  $('tone').oninput=()=>{
   const q=norm($('tone').value)
   ;[...box.children].forEach((el,i)=>el.hidden=!matchesLabel(colors[i].ColorName+' '+colors[i].ColorID,q))
-  $('toneNote').textContent=box.querySelector('button:not([hidden])')?'Фото показывают разные оттенки изделия.':'Нет совпадений. Введите другой код или название.'
+  $('toneNote').hidden=!!box.querySelector('button:not([hidden])')
  }
- const pack=$('pack')
- pack.onchange=()=>{
-  const v=d.variants[pack.value],price=decimal(v.price)
-  $('price').innerHTML=price>0?money(price*100,'unit')+' / упаковка':'Цена по запросу'
- }
- ;[...box.children].forEach((btn,i)=>btn.onclick=()=>{
-  const color=colors[i];$('feedback').textContent=''
-  $('color').textContent='Цвет — '+(color.ColorName||color.ColorID)
-  for(const el of box.children)el.classList.toggle('chosen',el===btn)
-  pack.replaceChildren()
-  for(const [key,v] of options)if(v.ColorID===color.ColorID)pack.add(new Option(v.pack+' · '+v.Figure+' · сорт '+v.Sort,key))
-  pack.onchange()
- })
- box.firstChild.click()
+ chooseColor(d.variants[key]||colors[0])
  $('put').textContent='Добавить в корзину'
  $('put').onclick=()=>{
-  const entries=matrix.hidden?[[pack.value,document.querySelector('#single input[type=number]').valueAsNumber]]:Array.from(matrix.querySelectorAll('input'),(el,i)=>[options[i][0],el.valueAsNumber]).filter(([,n])=>n!==0)
-  $('feedback').textContent=addOptions(id,entries)?'':error
+  const entries=matrix.hidden?[[key,units.valueAsNumber]]:Array.from(matrix.querySelectorAll('input'),(el,i)=>[options[i][0],el.valueAsNumber]).filter(([,n])=>n!==0)
+  $('feedback').textContent=addOptions(id,entries)?'В корзине':error
  }
 }
