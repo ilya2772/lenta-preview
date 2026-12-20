@@ -169,6 +169,8 @@
   list.scrollTop=0
  }
  window.catalogCategories={
+  snapshot(){return {group,active,checked:[...checked]}},
+  restore(state){group=state.group;active=state.active;checked=new Set(state.checked)},
   reset(){group=active='';checked.clear()},
   filter(type,cat,use,term,code){
    // Synchronise with direct collection links, filter chips and the original selects.
