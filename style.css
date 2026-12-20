@@ -295,3 +295,5 @@ body>*:not(#paper){display:none!important}
  html:has(#orders:not([hidden])){scroll-padding-bottom:132px}
  #orders input,#orders select,#orders textarea{scroll-margin-block:14px}
 }
+.photo-note{margin-top:8px;text-align:center;font-size:13px;color:#625f5a}
+.photo-note button{padding:4px 6px;text-decoration:underline;text-underline-offset:3px}

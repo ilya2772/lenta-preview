@@ -56,6 +56,160 @@ function toggleLike(id){
  render()
  if(location.hash==='#cart/favorites')window.showFavorites()
 }
+// Profiles apply only to reviewed main shots. Other angles and mixed patterns stay original.
+const ribbonProfiles={
+ '0ba69333eff4f6b4.jpg':'blue',
+ '33486c500cfd635a.jpg':'blue',
+ '26db46decf5b3bbf.jpg':'blue',
+ 'db1ab0ac31a79071.jpg':'blue',
+ 'dfd9463f2e95de8c.jpg':'blue',
+ '98af32c62792da05.jpg':'blue',
+ '5f201899f8719bb3.jpg':'blue',
+ 'bec912d9d80b007c.jpg':'blue',
+ '96691dcc55cd2387.jpg':'blue',
+ 'ff1d2ca6017155ab.jpg':'blue',
+ '8e6797fd0d3175d6.jpg':'blue',
+ '5772a1b3c7d88566.jpg':'blue',
+ '99a24f43b6a97f5d.jpg':'blue',
+ '0507fdfb5e281ad5.jpg':'blue',
+ 'a2f2475866f3932c.jpg':'blue',
+ '70c88e7faf6f5d56.jpg':'blue',
+ '9daafc2ff0e095cf.jpg':'blue',
+ '519ccbf7589195f5.jpg':'blue',
+ '46af09d75d906fef.jpg':'blue',
+ '6c9afcf866e3d7ce.jpg':'red',
+ 'a87f3e6e3998869f.jpg':'red',
+ 'f68ee6a2ef1da8ee.jpg':'red',
+ 'd0ec5250be90baf8.jpg':'red',
+ '0eaf8274178c756f.jpg':'red',
+ 'df9ff9aee2fa1b70.jpg':'red',
+ '0709e46c36eeeb51.jpg':'red',
+ '7030b4b90843ebc9.jpg':'red',
+ '80437bb1d6a8d7bb.jpg':'red',
+ 'f9ec35850874b777.jpg':'red',
+ 'd4212919c1425dc4.jpg':'red',
+ 'd00c72c580b8d13a.jpg':'red',
+ '17127f3aa9306739.jpg':'red',
+ 'd4f31b3f26f5739a.jpg':'pink',
+ 'abda4ad088607e6a.jpg':'pink',
+ '5c649cf4143addc3.jpg':'pink',
+ 'd855e9b4f89cff1f.jpg':'pink',
+ '8f827088f636e69e.jpg':'pink',
+ '37d6948b8efd15ac.jpg':'pink',
+ '3ac5721a867738bd.jpg':'pink',
+ '69f47cae8484da33.jpg':'pink',
+ '37bbfb08482af0e1.jpg':'green',
+ '94a9e7d90b220233.jpg':'green',
+ '106edbcb3e0a070e.jpg':'green',
+ 'bd40c7aebbc53f4b.jpg':'green',
+ '2fb1eea8afda8a45.jpg':'green',
+ 'fbc5aa8be34090ee.jpg':'green',
+ '8758e7e271547c6d.jpg':'green',
+ 'ece8889c7546e319.jpg':'green',
+ 'fb98e1c5f889da8b.jpg':'green',
+ 'b2840a98850c74ee.jpg':'green',
+ 'fcd10975442e595e.jpg':'green',
+ 'd69967cf51d90ed0.jpg':'green',
+ 'e762c7400a390d45.jpg':'gold',
+ '0bac37ab6ec7c9fe.jpg':'gold',
+ '10d969230c79cad7.jpg':'gold',
+ 'da3cbde262fec74c.jpg':'gold',
+ '1a5a8a3958a348d2.jpg':'gold',
+ 'f2d5f8c2b5253d04.jpg':'gold',
+ 'c3dd24f159004849.jpg':'gold',
+ '253795ee56969ffc.jpg':'gold',
+ '3084a181cccfa50d.jpg':'gold',
+ '22661f5e3356c6b5.jpg':'gold',
+ '8914d85fcb60ae15.jpg':'gold',
+ 'a0dcfa950ae2427b.jpg':'gold',
+ '640554f15c92bc50.jpg':'dark',
+ 'b9d9312163237a42.jpg':'dark',
+ '73645d44857bb4f0.jpg':'dark',
+ '95d83befe23d0cdc.jpg':'dark',
+ '2fdbbddd681efb99.jpg':'dark',
+ '9135399a1b054f11.jpg':'dark',
+ '4311f903434dad3b.jpg':'dark',
+ '1a60bf9f29a08176.jpg':'dark',
+ '4cdc3ca3624bb9fc.jpg':'dark',
+ '9725ac2dc8b871fc.jpg':'dark',
+ '273a89e0697fe9a1.jpg':'dark',
+ '8ea676ea558aa531.jpg':'dark',
+ 'e56155d071fdd7aa.jpg':'dark',
+ 'decdf068b5f8e17b.jpg':'dark',
+ '64e87c5851dec4c4.jpg':'dark',
+ '0a2a5267e9703405.jpg':'dark',
+ 'e11822e9de7966cb.jpg':'dark',
+ '753a1a0371b673e0.jpg':'dark',
+ '32d71063f9282ae4.jpg':'dark',
+ 'd779757f12eb0e60.jpg':'dark',
+ 'f71d9a4e8a0c86db.jpg':'dark',
+ 'ef86f402521e6523.jpg':'dark',
+ '41ae44787da75a49.jpg':'dark',
+ '2e26cf473a9763d2.jpg':'dark',
+ '7e114751060cc51e.jpg':'dark',
+ '7221c720c6d2b03a.jpg':'dark',
+ '7cb23fd30a5842ea.jpg':'dark',
+ '5e9af0ee0a7bd225.jpg':'dark',
+ 'a18a7f52bbd88f05.jpg':'dark',
+ '11e25167d20c9c16.jpg':'dark',
+ '7502cdfdffdec05e.jpg':'dark',
+ '741dff02a9f283a2.jpg':'dark',
+ 'becabea6c7843cee.jpg':'dark',
+ 'abc8990b3db0b833.jpg':'dark',
+ '01abdb811acdbddf.jpg':'dark',
+ '3e095f2504dfd11a.jpg':'dark',
+ '92d7b3f1ebc5307f.jpg':'dark',
+ '59e155cd0ac73ac1.jpg':'mid',
+ '3d998f18bca8c01f.jpg':'mid',
+ '5cbba4c0efbd0de4.jpg':'mid',
+ '4ad3b7a8a40017e1.jpg':'mid',
+ '5ecae0578f945d05.jpg':'mid',
+ '8572570c6bf0fb3b.jpg':'mid',
+ '3df1522f06df514b.jpg':'mid',
+ '2767a95f4971493e.jpg':'mid',
+ '1b4b59f06aa4d3bf.jpg':'mid',
+ '68eb218aa93457b8.jpg':'mid',
+ '8eb2b185fbf6c276.jpg':'mid',
+ '7fc9b04cd9b129e1.jpg':'mid',
+ '6d18f04fbcd2bbcd.jpg':'mid',
+ '558aa004edb4a972.jpg':'mid',
+ 'ea90c853c070b1a0.jpg':'mid',
+ '678e3b46f92fd954.jpg':'mid',
+ '484acf3da7e8b8cd.jpg':'mid',
+ 'a1a57e0c0a1d98df.jpg':'mid',
+ '6e3bfebe92651a22.jpg':'mid',
+ '169b00a8c17c33b9.jpg':'light',
+ '0140064edd0575ab.jpg':'light',
+ 'd201f81c4363d87c.jpg':'light',
+ 'f1da3bdfdac3e702.jpg':'light',
+ '9fee6d7e83578d3f.jpg':'light',
+ '68bfee36f21b1539.jpg':'light',
+ 'd874ad3d598b1943.jpg':'light'
+}
+function ribbonFilter(profile,hex){
+ // Channel differences isolate dyed threads from neutral spools and backgrounds.
+ // For neutral fabrics use a brightness cutoff instead.
+ const [mask,base]={
+  blue:['-5 0 5 0 -.36',.44],
+  red:['5 -5 0 0 -.34',.39],
+  pink:['2.5 -5 2.5 0 -.16',.58],
+  green:['-1 5 -4 0 -.23',.55],
+  gold:['2 2 -4 0 -.24',.64],
+  dark:['-1 -2 -1 0 2.12',.19],
+  mid:['-1 -2 -1 0 2.93',.43],
+  light:['-2 -4 -2 0 7.55',.77]
+ }[profile]
+ const rows=hex.match(/../g).map(pair=>{
+  const target=.045+.86*parseInt(pair,16)/255
+  const slope=.42+.52*target
+  return [.25*slope,.55*slope,.2*slope,0,target-slope*base].join(' ')
+ })
+ return `<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+ <filter id="ribbonTint" color-interpolation-filters="sRGB">
+ <feColorMatrix values="${rows.join(' ')} ${mask}"/>
+ <feComposite in2="SourceGraphic" operator="atop"/>
+ </filter></svg>`
+}
 function productPage(x){
  const id=x.id,d=DETAILS[id],options=catalogRange==='#custom'&&!inStock.has(id)?[]:productOptions(x)
  document.title=title(x.name)+' · '+x.art+' — Лента'
@@ -86,12 +240,37 @@ function productPage(x){
  $('family').onclick=()=>browse(x.type)
  $('like').setAttribute('aria-pressed',liked.has(id))
  $('like').onclick=()=>toggleLike(id)
+ let previewColor
  if(files.length){
-  let current=0
+  let current=0,preview=false
+  const profile=ribbonProfiles[files[0]]
+  const note=document.createElement('div')
+  note.className='photo-note'
+  note.hidden=true
+  note.innerHTML='<span>Цвет ориентировочный</span> <button>Фото фабрики</button>'
+  document.querySelector('.gallery-photo').after(note)
+  const filter=document.createElement('div')
+  note.append(filter)
+  const toggle=note.querySelector('button')
+  toggle.onclick=()=>{preview=!preview||current!==0;select(0)}
+  if(profile)previewColor=color=>{
+   preview=color.ColorName!=='NA'&&/^[0-9a-f]{6}$/i.test(color.ColorHex)
+   filter.innerHTML=preview?ribbonFilter(profile,color.ColorHex):''
+   select(0)
+  }
   function select(i){
    current=(i+files.length)%files.length
    $('big').src='photos/'+files[current]
-   if($('zoom'))$('zoom').src=$('big').src
+   const tinted=preview&&current===0
+   note.hidden=!filter.firstChild
+   note.firstChild.textContent=tinted?'Цвет ориентировочный':'Фото фабрики'
+   toggle.textContent=tinted?'Фото фабрики':'Показать выбранный цвет'
+   $('big').style.filter=tinted?'url(#ribbonTint)':''
+   if(modal.open&&$('zoom')){
+    $('zoom').src=$('big').src
+    $('zoom').style.filter=$('big').style.filter
+    $('zoomNote').hidden=!tinted
+   }
    document.querySelectorAll('.thumbs button').forEach((btn,j)=>{btn.classList.toggle('chosen',current===j);btn.onclick=()=>select(j)})
   }
   function swipe(el){
@@ -105,7 +284,7 @@ function productPage(x){
    document.querySelector('.gallery-step.next').onclick=()=>select(current+1)
   }
   $('enlarge').onclick=()=>{
-   show('<img id="zoom" src="photos/'+files[current]+'" alt="Увеличенная фотография"><button id="left">← Назад</button> <button id="right">Вперёд →</button>')
+   show('<img id="zoom" src="photos/'+files[current]+'" alt="Увеличенная фотография"><div class="photo-note" id="zoomNote">Цвет ориентировочный</div><button id="left">← Назад</button> <button id="right">Вперёд →</button>')
    select(current);swipe($('zoom'))
    $('left').onclick=()=>select(current-1);$('right').onclick=()=>select(current+1)
   }
@@ -162,6 +341,7 @@ function productPage(x){
   showPrice()
  }
  function chooseColor(color){
+  if(colors.length>1)previewColor?.(color)
   const previous=d.variants[key]
   $('color').textContent='Цвет — '+(color.ColorName||color.ColorID)
   for(const btn of box.children)btn.setAttribute('aria-pressed',btn.value===color.ColorID)
