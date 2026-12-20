@@ -113,7 +113,7 @@ const inStock=new Set(demoStock
  : stockFresh?window.AVAILABILITY.ids:[])
 const stock=DATA.filter(x=>inStock.has(x.id))
 const stamp=document.querySelector('#catalog .top small')
-const demoStamp=stamp.textContent
+const catalogDate=stamp.textContent
 const checkedLabel=checkedAt?new Date(checkedAt).toLocaleString('ru-RU',{
  timeZone:'Europe/Minsk',day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'
 }):''
@@ -137,7 +137,7 @@ function render(hints=false){
  const range=ranges[catalogRange]||DATA
  if(range!==DATA)$('heading').textContent=rangeTitles[catalogRange]
  stamp.hidden=range!==DATA&&demoStock
- stamp.textContent=stamp.hidden?'':range===DATA?demoStamp:stockFresh?'Проверено · '+checkedLabel:'Наличие не подтверждено'
+ stamp.textContent=stamp.hidden?'':range===DATA?catalogDate:stockFresh?'Проверено · '+checkedLabel:'Наличие не подтверждено'
  const categories=window.catalogCategories?.filter(t,c,u,term,code,range)
  const subset=(categories||range).filter(x=>!t||x.type===t)
  for(const opt of $('axis').options)opt.disabled=!subset.some(x=>Number.isFinite(measure(x,opt.value)))
@@ -214,7 +214,7 @@ function batch(){
  $('send').hidden=mode!=='bulk'
  const bad=[...selected.values()].some(r=>!valid(r.n)||!valid(r.n+(cart.find(y=>y.id===r.id&&y.v===r.v)?.n||0)))
  $('send').disabled=!selected.size||bad
- $('send').textContent=bad?'Проверьте количество упаковок':'Демо · Добавить в корзину ('+selected.size+')'
+ $('send').textContent=bad?'Проверьте количество упаковок':'Добавить в корзину ('+selected.size+')'
 }
 $('send').onclick=()=>{
  for(const r of selected.values()){
@@ -269,7 +269,7 @@ function detail(x){
  show(photo(x)+'<small>'+esc(x.type)+'</small><h2>'+esc(title(x.name))+'</h2><p>Арт. '+esc(x.art)+' · Рис. '+esc(x.fig)+'<br>'+esc(sizeText(x))+'<br>GoodID '+esc(x.id)+'</p>'+
  '<details><summary>Исходные разделы · '+x.paths.length+'</summary>'+x.paths.map(p=>'<p>'+esc(p)+'</p>').join('')+'</details>'+
  (catalogRange==='#stock'?(demoStock?'':'<p>В наличии</p>'):catalogRange==='#custom'?'<p>Под заказ</p>':x.review?'<p class="warn">Нужна сверка. Совпадают артикул, рисунок и размер. Код формы заказа '+esc(x.code||'неизвестен')+'.</p>':
- '<h3>Демо · Тестовые упаковки</h3><p>Шаг — 1 упаковка. Наличие и условия уточнит менеджер.</p>'+variants.map((v,i)=>'<div class="line"><b>'+v+'</b>'+qty()+'<button class="primary add">Добавить</button></div>').join(''))+
+ '<h3>Тестовые упаковки</h3><p>Шаг — 1 упаковка. Наличие и условия уточнит менеджер.</p>'+variants.map((v,i)=>'<div class="line"><b>'+v+'</b>'+qty()+'<button class="primary add">Добавить</button></div>').join(''))+
  '<p><a class="full" href="#product/'+x.id+'">Подробнее о товаре ↗</a></p><div class="actions"><button id="ask">'+(catalogRange==='#custom'?'Добавить в заявку':'Задать вопрос')+'</button><button id="go">В корзину →</button></div>')
  modal.classList.add('drawer')
  function add(v,n){

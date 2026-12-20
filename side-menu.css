@@ -68,8 +68,9 @@ html:has(#sideMenu[open]){
  transform:translateX(-50%);
  padding-bottom:.36em;
  font-size:22px;
- letter-spacing:-.04em;
- font-weight:450
+ text-transform:uppercase;
+ letter-spacing:-.05em;
+ font-weight:650
 }
 #sideMenu .side-brand svg{position:absolute;width:78%;left:17%;top:calc(50% + .22em);stroke:none}
 #sideMenu .side-bar :is(button,select){flex:0 0 44px;justify-content:center}

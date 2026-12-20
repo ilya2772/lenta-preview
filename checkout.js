@@ -29,7 +29,7 @@ function meters(r){
 function describe(r){
  const v=real(r)
  if(r.v===-1)return 'Уточнить параметры и условия поставки'
- if(!v)return 'Демо · '+variants[r.v]
+ if(!v)return variants[r.v]
  return labelVariant(v)+(meters(r)?' · всего '+meters(r).toLocaleString('ru')+' м':'')
 }
 function groupRows(rows,edit=false){
@@ -146,7 +146,7 @@ function paintCart(mini){
   line.querySelector('[data-variant]').onclick=()=>{
    const select=document.createElement('select')
    select.setAttribute('aria-label','Изменить вариант')
-   const choices=real(r)?Object.entries(DETAILS[r.id].variants).map(([v,obj])=>[v,labelVariant(obj)]):variants.map((v,k)=>[k,'Демо · '+v])
+   const choices=real(r)?Object.entries(DETAILS[r.id].variants).map(([v,obj])=>[v,labelVariant(obj)]):variants.map((v,k)=>[k,v])
    for(const [key,name] of choices)select.add(new Option(name,key,false,key===r.v))
    select.onchange=()=>{
     const v=choices[select.selectedIndex][0],other=cart.find(y=>y!==r&&y.id===r.id&&y.v===v)
@@ -193,7 +193,7 @@ function draft(){
  activeOrder=list.find(o=>o.number===activeOrder?.number)||list[0]
  const o=activeOrder
  shoppingDialog('<small>LT-'+o.number+'</small><h2 id="shoppingTitle">Мои заявки</h2><select id="archive" aria-label="Мои заявки">'+list.map(a=>'<option value="'+a.number+'">'+esc(a.name)+' · '+new Date(a.number).toLocaleString('ru')+'</option>').join('')+'</select><p>Черновик не отправлен</p>'+groupRows(o.items)+amount(o.items)+exportsHTML()+
- '<label><input id="missing" type="checkbox"> Демо · вариант недоступен</label><p>Повтор заменит текущую корзину.</p><button id="repeat" class="primary">Повторить подбор</button> <button id="edit">К корзине</button>')
+ '<label><input id="missing" type="checkbox"> Вариант недоступен</label><p>Повтор заменит текущую корзину.</p><button id="repeat" class="primary">Повторить подбор</button> <button id="edit">К корзине</button>')
  $('archive').value=o.number
  modal.onclose=()=>{modal.onclose=null;if(location.hash.startsWith('#done'))orderRoute()}
  $('archive').onchange=()=>{activeOrder=list.find(a=>a.number===+$('archive').value);draft()}
@@ -228,7 +228,7 @@ function orderRoute(){
  ${input('person','Контактное лицо')}${input('phone','Телефон','tel')}${input('email','Электронная почта','email')}
  <h3>02　Получение</h3>${choice('delivery',['Самовывоз','Доставка'])}<div id="address">${input('address','Адрес получения')}</div>
  <h3>03　Оплата</h3>${choice('payment',['По счёту','Онлайн','Согласовать с менеджером'])}
- <p>Варианты получения и оплаты демонстрационные.</p>
+ <p>Доставка не оформляется, деньги не списываются.</p>
  <h3>04　Комментарий</h3><textarea data-field="comment" aria-label="Комментарий" placeholder="Например, уточнить сроки поставки"></textarea></div>
  <div class="bill"><h3>Ваш заказ</h3><details><summary>Состав заявки</summary>${groupRows(snap())}</details>${summary()}<button class="primary" type="submit">Сформировать заявку</button><p>Без отправки и оплаты</p></div></form>`
  const form=$('request')
