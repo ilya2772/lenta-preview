@@ -78,27 +78,11 @@
    const line=document.createElement('div')
    line.className='quickChoice'
    if(options.length){
-    const select=document.createElement('select')
-    select.setAttribute('aria-label','Цвет и фасовка')
-    for(const [key,v] of options){
-     const rate=price({id,v:key})
-     const option=new Option(labelVariant(v)+' · '+(rate?currencyText(rate/10000):'По запросу'),key)
-     if(rate){
-      option.dataset.byn=rate/10000
-      option.dataset.variantLabel=labelVariant(v)
-     }
-     select.add(option)
-    }
+    const select=variantSelect(id,options)
     if(choices.has(id))select.value=choices.get(id)
-    const update=()=>{
-     choices.set(id,select.value)
-     const variant=DETAILS[id].variants[select.value]
-     line.querySelector('.quickLabel').innerHTML=colorSample(variant)+'<span>'+esc(variant.ColorName||variant.ColorID)+' · '+esc(variant.pack)+'</span>'
-    }
-    line.innerHTML='<span class="quickLabel" aria-hidden="true"></span>'
-    line.append(select)
-    select.onchange=update
-    update()
+    showVariant(line,id,select)
+    choices.set(id,select.value)
+    select.onchange=()=>choices.set(id,select.value)
    }else{
     button.classList.add('inquiry')
     line.textContent=inStock.has(id)?'В наличии':'Под заказ'

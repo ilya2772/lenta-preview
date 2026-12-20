@@ -123,6 +123,7 @@ let catalogRange=''
 const rangeTitles={'#stock':'В наличии','#custom':'Под заказ'}
 function setRange(hash){
  if(catalogRange===hash)return
+ if(hash==='#custom'||catalogRange==='#custom')selected.clear()
  catalogRange=hash
  const items=ranges[hash]
  for(const [id,field] of [['type','type'],['cat','cats'],['use','uses']]){
@@ -189,7 +190,7 @@ function render(hints=false){
  const list=$('list')
  list.className=mode
  list.innerHTML=shown.map(x=>'<div class="piece"><button class="product">'+photo(x)+'<span>'+info(x)+'</span><span class="meta">'+esc(sizeText(x))+'</span></button>'+
- (mode==='bulk'?x.review?'<em>Уточнить код</em>':'<div class="pick"><select aria-label="Тестовая упаковка"><option value="">Вариант</option><option value="0">А · 1 шт.</option><option value="1">Б · 2 шт.</option></select>'+qty()+'</div>':'<button class="heart" aria-label="Избранное" aria-pressed="'+liked.has(x.id)+'">'+(liked.has(x.id)?'♥':'♡')+'</button>')+'</div>').join('')||
+ (mode==='bulk'?'<div class="pick"></div>':'<button class="heart" aria-label="Избранное" aria-pressed="'+liked.has(x.id)+'">'+(liked.has(x.id)?'♥':'♡')+'</button>')+'</div>').join('')||
  (catalogRange==='#stock'&&!demoStock&&!stockFresh?
  '<div><p>Данные о наличии временно недоступны. Можно посмотреть весь ассортимент или оставить заявку.</p><a class="primary" href="#catalog">Все изделия</a></div>':
  '<h2>Нет изделий</h2><p>'+(c==='68'?'Этот раздел пуст.':'Измените условия поиска или сбросьте фильтры.')+'</p><button id="reset">Показать всё</button>')
@@ -197,22 +198,41 @@ function render(hints=false){
   const x=shown[i],heart=el.querySelector('.heart'),pick=el.querySelector('.pick')
   el.querySelector('.product').onclick=()=>{remember();detail(x)}
   if(heart)heart.onclick=()=>{liked.has(x.id)?liked.delete(x.id):liked.add(x.id);writePref('likes',[...liked]);render()}
-  if(pick){
-   const variant=pick.firstChild,amount=pick.lastChild,r=selected.get(x.id)
-   if(r){variant.value=r.v;amount.value=r.n}
-   pick.oninput=()=>{
-    if(variant.value==='')selected.delete(x.id)
-    else selected.set(x.id,{id:x.id,v:+variant.value,n:amount.valueAsNumber})
-    batch()
-   }
-  }
+  if(pick)orderPicker(pick,x)
  })
  if($('reset'))$('reset').onclick=reset
  batch()
 }
+function orderPicker(pick,x){
+ const options=catalogRange==='#custom'?[]:productOptions(x)
+ const row=selected.get(x.id)
+ if(!options.length){
+  pick.innerHTML='<label><input type="checkbox"> Уточнить у менеджера</label>'
+  const ask=pick.querySelector('input')
+  ask.checked=row?.v===-1
+  ask.onchange=()=>{
+   if(ask.checked)selected.set(x.id,{id:x.id,v:-1,n:0})
+   else selected.delete(x.id)
+   batch()
+  }
+  return
+ }
+ const select=variantSelect(x.id,options,true)
+ pick.innerHTML='<div class="quickChoice"></div>'+qty()
+ const amount=pick.querySelector('input')
+ if(row){select.value=row.v;amount.value=row.n}
+ showVariant(pick.firstChild,x.id,select)
+ amount.disabled=!select.value
+ pick.oninput=()=>{
+  amount.disabled=!select.value
+  if(select.value)selected.set(x.id,{id:x.id,v:select.value,n:amount.valueAsNumber})
+  else selected.delete(x.id)
+  batch()
+ }
+}
 function batch(){
  $('send').hidden=mode!=='bulk'
- const bad=[...selected.values()].some(r=>!valid(r.n)||!valid(r.n+(cart.find(y=>y.id===r.id&&y.v===r.v)?.n||0)))
+ const bad=[...selected.values()].some(r=>r.v!==-1&&(!real(r)||!valid(r.n)||!valid(r.n+(cart.find(y=>y.id===r.id&&y.v===r.v)?.n||0))))
  $('send').disabled=!selected.size||bad
  $('send').textContent=bad?'Проверьте количество упаковок':'Добавить в корзину ('+selected.size+')'
 }
@@ -261,7 +281,8 @@ try{
   if(cart!==data.cart||saved!==data.saved)$('notice').textContent='Часть прошлого подбора устарела. Проверьте позиции заново.'
  }
 }catch{}
-const variants=['А · 1 шт. в уп.','Б · 2 шт. в уп.']
+// Только для ранее сохранённых черновиков с числовыми ключами.
+const variants=['1 шт. в уп.','2 шт. в уп.']
 function qty(value=1){return '<input aria-label="Количество упаковок" type="number" step="1" min="1" max="99999" value="'+value+'">'}
 function valid(n){return Number.isInteger(n)&&n>=1&&n<=99999}
 const error='Введите целое число упаковок от 1 до 99 999.'
@@ -269,20 +290,20 @@ function detail(x){
  show(photo(x)+'<small>'+esc(x.type)+'</small><h2>'+esc(title(x.name))+'</h2><p>Арт. '+esc(x.art)+' · Рис. '+esc(x.fig)+'<br>'+esc(sizeText(x))+'<br>GoodID '+esc(x.id)+'</p>'+
  '<details><summary>Исходные разделы · '+x.paths.length+'</summary>'+x.paths.map(p=>'<p>'+esc(p)+'</p>').join('')+'</details>'+
  (catalogRange==='#stock'?(demoStock?'':'<p>В наличии</p>'):catalogRange==='#custom'?'<p>Под заказ</p>':x.review?'<p class="warn">Нужна сверка. Совпадают артикул, рисунок и размер. Код формы заказа '+esc(x.code||'неизвестен')+'.</p>':
- '<h3>Тестовые упаковки</h3><p>Шаг — 1 упаковка. Наличие и условия уточнит менеджер.</p>'+variants.map((v,i)=>'<div class="line"><b>'+v+'</b>'+qty()+'<button class="primary add">Добавить</button></div>').join(''))+
+ '<div id="previewPack"></div>')+
  '<p><a class="full" href="#product/'+x.id+'">Подробнее о товаре ↗</a></p><div class="actions"><button id="ask">'+(catalogRange==='#custom'?'Добавить в заявку':'Задать вопрос')+'</button><button id="go">В корзину →</button></div>')
  modal.classList.add('drawer')
- function add(v,n){
-  const row=cart.find(r=>r.id===x.id&&r.v===v)
-  if(v!==-1&&(!valid(n)||!valid(n+(row?.n||0)))){$('msg').textContent=error;return}
-  if(!row)cart.push({id:x.id,v,n})
-  else if(v!==-1)row.n+=n
-  sync()
-  basket()
-  $('msg').textContent=v===-1?'Вопрос добавлен в корзину.':'В корзине · '+variants[v]+' × '+(row?.n||n)
- }
- document.querySelectorAll('.add').forEach((el,i)=>el.onclick=()=>add(i,el.previousElementSibling.valueAsNumber))
- $('ask').onclick=()=>add(-1,0)
+ const pack=$('previewPack'),options=productOptions(x)
+ if(pack&&options.length){
+  const select=variantSelect(x.id,options)
+  pack.className='pick'
+  pack.innerHTML='<div class="quickChoice"></div>'+qty()+'<button class="primary add">Добавить</button>'
+  showVariant(pack.firstChild,x.id,select)
+  pack.querySelector('button').onclick=()=>{
+   if(!addOptions(x.id,[[select.value,pack.querySelector('input').valueAsNumber]]))$('msg').textContent=error
+  }
+ }else if(pack)pack.textContent='Уточнить у менеджера'
+ $('ask').onclick=()=>addOptions(x.id,[[-1,0]])
  $('go').onclick=basket
 }
 $('basket').onclick=()=>location.hash==='#cart'?route():basket()

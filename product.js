@@ -6,6 +6,37 @@ const colorSample=v=>'<i style="background:'+(/^[0-9a-f]{6}$/i.test(v.ColorHex)?
 const variantText=r=>real(r)?labelVariant(real(r)):variants[r.v]
 const productOptions=x=>x.review?[]:Object.entries(DETAILS[x.id]?.variants||{})
 
+// Один ключ варианта для каталога, быстрого заказа и корзины.
+function variantSelect(id,options,placeholder=false){
+ const select=document.createElement('select')
+ select.setAttribute('aria-label','Цвет и фасовка')
+ if(placeholder)select.add(new Option('Цвет и фасовка',''))
+ for(const [key,v] of options){
+  const rate=price({id,v:key})
+  const option=new Option(labelVariant(v)+' · '+(rate?currencyText(rate/10000):'По запросу'),key)
+  if(rate){
+   option.dataset.byn=rate/10000
+   option.dataset.variantLabel=labelVariant(v)
+  }
+  select.add(option)
+ }
+ return select
+}
+
+// В закрытом поле показываем цвет и фасовку, в списке — все реквизиты.
+function showVariant(line,id,select){
+ const label=document.createElement('span')
+ label.className='quickLabel'
+ label.setAttribute('aria-hidden','true')
+ line.append(label,select)
+ const update=()=>{
+  const v=DETAILS[id].variants[select.value]
+  label.innerHTML=v?colorSample(v)+'<span>'+esc(v.ColorName||v.ColorID)+' · '+esc(v.pack)+'</span>':'<span>Цвет и фасовка</span>'
+ }
+ select.addEventListener('input',update)
+ update()
+}
+
 // В карточке и в избранном объединяем только одинаковые варианты одного GoodID.
 function addOptions(id,entries){
  const find=v=>cart.find(r=>r.id===id&&r.v===v)
