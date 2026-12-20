@@ -89,9 +89,16 @@ $('search').onkeydown=e=>{
 }
 $('search').onfocus=()=>{if(!$('search').value)suggestions([])}
 const collator=new Intl.Collator('ru',{numeric:true})
-// Демо: доступность варианта покупки, не фактический остаток склада.
-const stock=DATA.filter(x=>productOptions(x).length)
-const inStock=new Set(stock.map(x=>x.id))
+// Наличие по GoodID. Цвета и фасовки в DETAILS не подтверждают остаток.
+const checkedAt=Date.parse(window.AVAILABILITY?.checked)
+const stockFresh=Date.now()-checkedAt<12*3600000 && checkedAt<=Date.now()
+const inStock=new Set(stockFresh?window.AVAILABILITY.ids:[])
+const stock=DATA.filter(x=>inStock.has(x.id))
+const stamp=document.querySelector('#catalog .top small')
+const demoStamp=stamp.textContent
+const checkedLabel=checkedAt?new Date(checkedAt).toLocaleString('ru-RU',{
+ timeZone:'Europe/Minsk',day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'
+}):''
 const custom=DATA.filter(x=>!inStock.has(x.id))
 const ranges={'#stock':stock,'#custom':custom}
 let catalogRange=''
@@ -111,6 +118,7 @@ function render(hints=false){
  $('heading').textContent=q?'Результаты поиска':t||'Все изделия'
  const range=ranges[catalogRange]||DATA
  if(range!==DATA)$('heading').textContent=rangeTitles[catalogRange]
+ stamp.textContent=range===DATA?demoStamp:stockFresh?'Проверено · '+checkedLabel:'Наличие не подтверждено'
  const categories=window.catalogCategories?.filter(t,c,u,term,code,range)
  const subset=(categories||range).filter(x=>!t||x.type===t)
  for(const opt of $('axis').options)opt.disabled=!subset.some(x=>Number.isFinite(measure(x,opt.value)))
@@ -163,7 +171,9 @@ function render(hints=false){
  list.className=mode
  list.innerHTML=shown.map(x=>'<div class="piece"><button class="product">'+photo(x)+'<span>'+info(x)+'</span><span class="meta">'+esc(sizeText(x))+'</span></button>'+
  (mode==='bulk'?x.review?'<em>Уточнить код</em>':'<div class="pick"><select aria-label="Тестовая упаковка"><option value="">Вариант</option><option value="0">А · 1 шт.</option><option value="1">Б · 2 шт.</option></select>'+qty()+'</div>':'<button class="heart" aria-label="Избранное" aria-pressed="'+liked.has(x.id)+'">'+(liked.has(x.id)?'♥':'♡')+'</button>')+'</div>').join('')||
- '<h2>Нет изделий</h2><p>'+(c==='68'?'Этот раздел пуст.':'Измените условия поиска или сбросьте фильтры.')+'</p><button id="reset">Показать всё</button>'
+ (catalogRange==='#stock'&&!stockFresh?
+ '<div><p>Данные о наличии временно недоступны. Можно посмотреть весь ассортимент или оставить заявку.</p><a class="primary" href="#catalog">Все изделия</a></div>':
+ '<h2>Нет изделий</h2><p>'+(c==='68'?'Этот раздел пуст.':'Измените условия поиска или сбросьте фильтры.')+'</p><button id="reset">Показать всё</button>')
  list.querySelectorAll('.piece').forEach((el,i)=>{
   const x=shown[i],heart=el.querySelector('.heart'),pick=el.querySelector('.pick')
   el.querySelector('.product').onclick=()=>{remember();detail(x)}
@@ -239,7 +249,7 @@ const error='Введите целое число упаковок от 1 до 9
 function detail(x){
  show(photo(x)+'<small>'+esc(x.type)+'</small><h2>'+esc(title(x.name))+'</h2><p>Арт. '+esc(x.art)+' · Рис. '+esc(x.fig)+'<br>'+esc(sizeText(x))+'<br>GoodID '+esc(x.id)+'</p>'+
  '<details><summary>Исходные разделы · '+x.paths.length+'</summary>'+x.paths.map(p=>'<p>'+esc(p)+'</p>').join('')+'</details>'+
- (catalogRange==='#custom'?'<p>Под заказ</p>':x.review?'<p class="warn">Нужна сверка. Совпадают артикул, рисунок и размер. Код формы заказа '+esc(x.code||'неизвестен')+'.</p>':
+ (catalogRange==='#stock'?'<p>В наличии</p>':catalogRange==='#custom'?'<p>Под заказ</p>':x.review?'<p class="warn">Нужна сверка. Совпадают артикул, рисунок и размер. Код формы заказа '+esc(x.code||'неизвестен')+'.</p>':
  '<h3>Демо · Тестовые упаковки</h3><p>Шаг — 1 упаковка. Наличие и условия уточнит менеджер.</p>'+variants.map((v,i)=>'<div class="line"><b>'+v+'</b>'+qty()+'<button class="primary add">Добавить</button></div>').join(''))+
  '<p><a class="full" href="#product/'+x.id+'">Подробнее о товаре ↗</a></p><div class="actions"><button id="ask">'+(catalogRange==='#custom'?'Добавить в заявку':'Задать вопрос')+'</button><button id="go">В корзину →</button></div>')
  modal.classList.add('drawer')

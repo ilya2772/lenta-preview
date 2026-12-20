@@ -68,7 +68,7 @@
    if(card.querySelector('.quickBag'))continue
    const id=card.querySelector('[data-good-id]')?.dataset.goodId
    if(!lookup.has(id))continue
-   const options=productOptions(lookup.get(id))
+   const options=catalogRange==='#custom'?[]:productOptions(lookup.get(id))
    const action=options.length?'Добавить в корзину':'Добавить вопрос в корзину'
    const button=document.createElement('button')
    button.className='quickBag bagMark'
@@ -96,7 +96,7 @@
     update()
    }else{
     button.classList.add('inquiry')
-    line.textContent='Под заказ'
+    line.textContent=inStock.has(id)?'В наличии':'Под заказ'
    }
    button.onclick=()=>{
     if(cart.some(row=>row.id===id)){

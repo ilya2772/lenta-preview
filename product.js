@@ -26,7 +26,7 @@ function toggleLike(id){
  if(location.hash==='#cart/favorites')window.showFavorites()
 }
 function productPage(x){
- const id=x.id,d=DETAILS[id],options=productOptions(x)
+ const id=x.id,d=DETAILS[id],options=catalogRange==='#custom'&&!inStock.has(id)?[]:productOptions(x)
  document.title=title(x.name)+' · '+x.art+' — Лента'
  const files=[...new Set([PHOTOS[id],...(d?.gallery||[])].filter(Boolean))]
  const previous=readPref('viewed',[]).filter(i=>i!==id&&lookup.has(i))
