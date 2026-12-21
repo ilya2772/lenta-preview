@@ -304,16 +304,25 @@ html:has(#landing:not([hidden])){overscroll-behavior-y:none}
   linear-gradient(to top,#041739a8,transparent 17%);
  z-index:-1
 }
-@media(aspect-ratio > 6/5){
- #campaign::before{
-  content:"";
-  position:absolute;
-  inset:0;
-  z-index:-1;
-  background:linear-gradient(90deg,#0513298c,transparent 58%);
-  mask-image:linear-gradient(transparent,black 19%)
+@media(forced-colors:none){
+ .season-copy:not(.adaptive){color:white;mix-blend-mode:difference}
+ #campaign .season-copy.adaptive>*{
+  color:transparent;
+  background-image:var(--ink);
+  background-size:var(--ink-size);
+  background-position:calc(var(--ink-x) + var(--ink-offset)) var(--ink-y);
+  background-clip:text;
+  -webkit-background-clip:text;
+  filter:contrast(1.6) drop-shadow(0 1px 1px #0003)
  }
- .season-copy{color:white;text-shadow:0 1px 5px #0008}
+ .season-copy.adaptive .jump::after{
+  content:"↗";
+  display:inline;
+  border:0;
+  background:none;
+  vertical-align:baseline
+ }
+ .season-copy.adaptive a:focus-visible{outline:2px solid #3971c4}
 }
 .season-controls{
  position:absolute;
@@ -352,7 +361,7 @@ html:has(#landing:not([hidden])){overscroll-behavior-y:none}
  #campaign{align-items:flex-end;padding:0 6vw max(84px,11svh);color:white}
  .season-photos img{object-position:69% center}
  #campaign::after{
-  background:linear-gradient(#fffd,transparent 23%,transparent 32%,#041739aa 63%,#041739db);
+  background:linear-gradient(#fffd,transparent 23%,transparent 78%,#041739db);
   z-index:-1
  }
  #landing #season{font-size:clamp(52px,12vw,94px)}

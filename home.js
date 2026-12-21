@@ -90,7 +90,59 @@
  const count=photoButtons.length
  const frameDuration=35000/count
  let offset=0,active=0,previousTime,animation,seasonPaused=false,seasonVisible=false
+ // Sample broad areas once per layout, so the weave doesn't flicker inside letters.
+ const copy=campaign.querySelector('.season-copy')
+ const frames=[...strip.children]
+ let inkWidth=0
+ const inkLines=[...copy.children]
+ function measureInk(){
+  for(const line of inkLines){
+   line.style.setProperty('--ink-x',-line.offsetLeft+'px')
+   line.style.setProperty('--ink-y',-line.offsetTop+'px')
+  }
+ }
+ function alignInk(){
+  if(inkWidth)copy.style.setProperty('--ink-offset',-offset*inkWidth+'px')
+ }
+ function prepareInk(){
+  const width=campaign.clientWidth,height=campaign.clientHeight
+  if(!width||!frames.every(img=>img.naturalWidth))return
+  const canvas=document.createElement('canvas')
+  const cols=64,rows=Math.round(cols*height/width)
+  canvas.width=cols*frames.length
+  canvas.height=rows
+  const ctx=canvas.getContext('2d')
+  const [x,y]=getComputedStyle(frames[0]).objectPosition.split(' ').map(value=>parseFloat(value)/100)
+  frames.forEach((img,i)=>{
+   const scale=Math.max(width/img.naturalWidth,height/img.naturalHeight)
+   const w=width/scale,h=height/scale
+   ctx.drawImage(img,(img.naturalWidth-w)*x,(img.naturalHeight-h)*y,w,h,i*cols,0,cols,rows)
+  })
+  // Local file previews can restrict pixel reads. Keep the CSS fallback there.
+  let pixels
+  try{pixels=ctx.getImageData(0,0,canvas.width,rows)}
+  catch(error){if(error.name==='SecurityError')return;throw error}
+  const data=pixels.data
+  for(let i=0;i<data.length;i+=4){
+   const dark=.213*data[i]+.715*data[i+1]+.072*data[i+2]<126
+   data[i]=dark?255:6
+   data[i+1]=dark?255:23
+   data[i+2]=dark?255:47
+  }
+  ctx.putImageData(pixels,0,0)
+  inkWidth=width
+  copy.style.setProperty('--ink','url('+canvas.toDataURL()+')')
+  copy.style.setProperty('--ink-size',width*frames.length+'px '+height+'px')
+  copy.classList.add('adaptive')
+  measureInk()
+  alignInk()
+ }
+ new ResizeObserver(prepareInk).observe(campaign)
+ const inkLayout=new ResizeObserver(measureInk)
+ for(const line of inkLines)inkLayout.observe(line)
+ Promise.all(frames.map(img=>img.decode())).then(prepareInk,()=>{})
  function renderSeason(){
+  alignInk()
   strip.style.transform='translate3d('+(-100*offset)+'%,0,0)'
   const nearest=Math.round(offset)%count
   if(nearest!==active){
