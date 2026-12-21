@@ -87,8 +87,8 @@
  const photoButtons=[...campaign.querySelectorAll('[aria-pressed]')]
  const rotateSeason=$('rotateSeason')
  const captions=campaign.querySelectorAll('.season-copy>*,.season-controls')
- const frameDuration=14000
  const count=photoButtons.length
+ const frameDuration=35000/count
  let offset=0,active=0,previousTime,animation,seasonPaused=false,seasonVisible=false
  function renderSeason(){
   strip.style.transform='translate3d('+(-100*offset)+'%,0,0)'

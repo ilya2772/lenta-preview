@@ -295,15 +295,25 @@ html:has(#landing:not([hidden])){overscroll-behavior-y:none}
  object-fit:cover;
  object-position:65% top
 }
-/* Keep fixed text legible as the darkest fabrics pass underneath. */
+/* Shade the navigation and controls without washing out the fabric. */
 #campaign::after{
  content:"";
  position:absolute;
  inset:0;
  background:linear-gradient(to bottom,#fff9,transparent 16%),
-  linear-gradient(to top,#041739a8,transparent 17%),
-  radial-gradient(ellipse 52% 64% at 10% 37%,#fffc 0%,#ffffffe0 30%,transparent 84%);
+  linear-gradient(to top,#041739a8,transparent 17%);
  z-index:-1
+}
+@media(aspect-ratio > 6/5){
+ #campaign::before{
+  content:"";
+  position:absolute;
+  inset:0;
+  z-index:-1;
+  background:linear-gradient(90deg,#0513298c,transparent 58%);
+  mask-image:linear-gradient(transparent,black 19%)
+ }
+ .season-copy{color:white;text-shadow:0 1px 5px #0008}
 }
 .season-controls{
  position:absolute;
