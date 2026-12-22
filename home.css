@@ -20,16 +20,22 @@ header{
  letter-spacing:-.025em;
  white-space:nowrap
 }
-.negative{color:white;pointer-events:none;text-shadow:0 1px 2px #0009}
-header.local-contrast:not(:has(#preferences:not([hidden]),#search:focus)){
- color:white;
- mix-blend-mode:difference
-}
 body:has(#landing[hidden]) header{
  background:white;
  border-bottom:1px solid #e6e5e3
 }
-body:has(#landing[hidden]) .negative{display:none}
+@media(prefers-reduced-motion:no-preference){
+ body:has(#landing:not([hidden])) .mast :is(a,button,label){
+  transition:color .18s ease,text-shadow .18s ease
+ }
+}
+body:has(#landing:not([hidden])) .mast .on-dark{
+ color:white;
+ text-shadow:0 1px 2px #000b,0 0 4px #0006
+}
+.mast .on-dark :is(svg:not(.wordmark svg)),.mast .on-dark.bag::before,.mast .on-dark.menu-lines::before{
+ filter:drop-shadow(0 1px 1px #0009)
+}
 
 /* В каталоге шапка и раскрытый поиск прокручиваются вместе с товарами. */
 html:has(#shop:not([hidden])){scroll-padding-top:0}
@@ -38,7 +44,7 @@ body:has(#shop:not([hidden])) header{
  contain:layout
 }
 #shop{--head:0px}
-.mast :is(button,label,a),.negative span{
+.mast :is(button,label,a){
  font:inherit;
  letter-spacing:inherit;
  color:inherit;
@@ -181,7 +187,7 @@ header:has(#currencyButton[aria-expanded=true]) .currency::after{
  max-height:calc(100dvh - var(--head) - 44px);
  overflow:auto
 }
-.mast :is(.wordmark,.ink-logo){
+.mast .wordmark{
  position:absolute;
  left:50%;
  top:50%;
@@ -194,7 +200,7 @@ header:has(#currencyButton[aria-expanded=true]) .currency::after{
  transform:translate(-50%,-50%)
 }
 .wordmark svg{position:absolute;width:78%;left:17%;top:.9em}
-body:has(#landing:not([hidden])) :is(.wordmark,.ink-logo){
+body:has(#landing:not([hidden])) .wordmark{
  font-size:clamp(38px,3.8vw,72px);
  top:calc(50% + (1 - var(--travel)) * .42em);
  transform:translate(-50%,-50%) scale(calc(1 - .52 * var(--travel)))
@@ -239,28 +245,28 @@ body:has(#landing:not([hidden])) :is(.wordmark,.ink-logo){
  .mast .find{margin-right:auto}
  .mast .saved-items{order:2}
  .mast .bag{order:3}
- body:has(#landing:not([hidden])) :is(.wordmark,.ink-logo){
+ body:has(#landing:not([hidden])) .wordmark{
   top:calc(50% + (1 - var(--travel)) * 1.51em);
   font-size:clamp(30px,8.5vw,56px)
  }
 }
 @media(max-width:550px){
  header{--edge:14px;--icon:40px}
- .mast :is(.wordmark,.ink-logo){font-size:clamp(19px,6vw,28px)}
+ .mast .wordmark{font-size:clamp(19px,6vw,28px)}
  .mast:has(.requests:not([hidden])) .requests{order:-1}
  .mast:has(.requests:not([hidden])){--icon:min(7.6vw,40px)}
  .mast:has(.requests:not([hidden])) .menu-lines{width:var(--icon)}
  .mast:has(.requests:not([hidden])) .locale:not(.currency){--gap:11.5vw;width:34px}
  .mast:has(.requests:not([hidden])) .locale:not(.currency)::after{display:none}
  .mast:has(.requests:not([hidden])) .menu-lines{order:-2}
- .mast:has(.requests:not([hidden])) :is(.wordmark,.ink-logo){font-size:5.6vw}
+ .mast:has(.requests:not([hidden])) .wordmark{font-size:5.6vw}
 }
 @media(max-width:370px){
  header{--edge:10px;--icon:32px}
  .mast .menu-lines{width:32px}
  .mast .locale{width:40px}
  .mast .locale::after{display:none}
- .mast:has(.requests:not([hidden])) :is(.wordmark,.ink-logo){font-size:5.1vw}
+ .mast:has(.requests:not([hidden])) .wordmark{font-size:5.1vw}
 }
 
 /* Seasonal campaign and material carousel */
@@ -494,8 +500,6 @@ html:has(#landing:not([hidden])){overscroll-behavior-y:none}
 :is(#rotateSeason,#rotatePairs) svg{width:16px;fill:none;stroke:currentColor;stroke-width:1.75}
 :is(#rotateSeason,#rotatePairs):not(.paused) path:last-child,:is(#rotateSeason,#rotatePairs).paused path:first-child{display:none}
 #hero[data-current=cord] #rotatePairs{color:#090909}
-header[data-brand-scene=satin] :is(.wordmark,.ink-logo){color:white}
-header[data-brand-scene=cord] .wordmark,
 #hero[data-current=cord] .pair-picker button:nth-child(2){
  color:white;
  filter:drop-shadow(0 1px 3px rgb(20 14 8 / 55%))

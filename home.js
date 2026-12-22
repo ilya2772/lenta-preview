@@ -29,32 +29,6 @@
 
  const header=document.querySelector('header')
  const nav=header.querySelector('nav')
- const negative=document.createElement('div')
- negative.className='mast negative'
- negative.inert=true
- negative.setAttribute('aria-hidden','true')
- negative.setAttribute('translate','no')
- header.append(negative)
-
- // Only paint the white ink over dark parts of the photograph. The controls,
- // focus outlines, search field and popover exist once, on the real nav.
- function copyInk(){
-  const ink=nav.cloneNode(true)
-  ink.querySelector('.wordmark').className='ink-logo'
-  ink.querySelectorAll('input,select,.ink-logo svg').forEach(el=>el.remove())
-  ink.querySelectorAll('[id]').forEach(el=>el.removeAttribute('id'))
-  for(const control of ink.querySelectorAll('a,button,label')){
-   const span=document.createElement('span')
-   span.className=control.className
-   span.hidden=control.hidden
-   span.append(...control.childNodes)
-   control.replaceWith(span)
-  }
-  negative.replaceChildren(...ink.childNodes)
- }
- new MutationObserver(copyInk).observe(nav,{subtree:true,childList:true,characterData:true,attributes:true,attributeFilter:['hidden','data-count']})
- copyInk()
-
  const reduced=matchMedia('(prefers-reduced-motion: reduce)')
  const loom=$('loom'),loomToggle=$('loomToggle')
  let loomVisible=false,loomEnabled=!reduced.matches
@@ -94,7 +68,7 @@
  // Sample broad areas once per layout, so the weave doesn't flicker inside letters.
  const copy=campaign.querySelector('.season-copy')
  const frames=[...strip.children]
- let inkWidth=0
+ let inkWidth=0,seasonMap,lastSample=-1
  const inkLines=[...copy.children]
  function measureInk(){
   for(const line of inkLines){
@@ -104,7 +78,10 @@
  }
  function alignInk(){
   if(!inkWidth)return
-  if(header.classList.contains('over-season'))negative.style.maskPosition=(-offset*inkWidth)+'px '+(-scrollY)+'px'
+  if(Math.abs(offset-lastSample)>=.008){
+   lastSample=offset
+   navContrast()
+  }
   copy.style.setProperty('--ink-offset',-offset*inkWidth+'px')
  }
  function prepareInk(){
@@ -125,6 +102,7 @@
   let pixels
   try{pixels=ctx.getImageData(0,0,canvas.width,rows)}
   catch(error){if(error.name==='SecurityError')return;throw error}
+  seasonMap={width:canvas.width,height:canvas.height,data:pixels.data.slice()}
   const data=pixels.data
   for(let i=0;i<data.length;i+=4){
    const dark=.213*data[i]+.715*data[i+1]+.072*data[i+2]<126
@@ -136,8 +114,6 @@
   inkWidth=width
   copy.style.setProperty('--ink','url('+canvas.toDataURL()+')')
   copy.style.setProperty('--ink-size',width*frames.length+'px '+height+'px')
-  negative.style.setProperty('--season-mask',copy.style.getPropertyValue('--ink'))
-  negative.style.setProperty('--season-size',copy.style.getPropertyValue('--ink-size'))
   copy.classList.add('adaptive')
   measureInk()
   alignInk()
@@ -262,53 +238,69 @@
   schedule()
  }
 
- // Sample only the narrow band behind the fixed navigation. White ink is
- // masked independently, so controls spanning a photo edge keep both colours.
+ // Choose one colour per control. Sample stills once, never the changing
+ // frames of the loom: a flash of metal must not recolour the menu.
+ const items=[...nav.querySelectorAll('a,button,label')]
  const media=[...document.querySelectorAll('.pair-row img,.story-photos img,#loom')]
- const poster=new Image()
- poster.src=loom.poster
- const sample=document.createElement('canvas')
- const brush=sample.getContext('2d',{willReadFrequently:true})
- let refreshVideo,restricted=false
- function paintMedia(width,height){
-  clearTimeout(refreshVideo)
-  const visible=media.map(el=>[el,el.getBoundingClientRect()])
-   .filter(([,r])=>r.top<height&&r.bottom>0&&r.width)
-  if(!visible.length)return false
-  if(restricted){
-   header.classList.add('local-contrast')
-   return false
-  }
-  sample.width=Math.ceil(width/4)
-  sample.height=Math.ceil(height/4)
-  brush.scale(sample.width/width,sample.height/height)
-  for(const [el,r] of visible){
-   const source=el===loom&&loom.readyState<2?poster:el
-   const w=source.videoWidth||source.naturalWidth,h=source.videoHeight||source.naturalHeight
-   if(!w||!h)continue
-   const scale=Math.max(r.width/w,r.height/h)
-   const sw=r.width/scale,sh=r.height/scale
-   brush.drawImage(source,(w-sw)/2,(h-sh)/2,sw,sh,r.x,r.y,r.width,r.height)
-   if(el===loom&&!loom.paused&&!document.hidden)refreshVideo=setTimeout(updateHeader,100)
-  }
-  try{
-   const pixels=brush.getImageData(0,0,sample.width,sample.height)
-   const data=pixels.data
-   for(let i=0;i<data.length;i+=4){
-    if(.213*data[i]+.715*data[i+1]+.072*data[i+2]>=126)data[i+3]=0
-   }
-   brush.putImageData(pixels,0,0)
-   negative.style.mask='url('+sample.toDataURL()+') 0 0 / 100% 100% no-repeat'
-   return true
-  }catch(error){
-   if(error.name!=='SecurityError')throw error
-   restricted=true
-   header.classList.add('local-contrast')
-  }
-  return false
+ const maps=new WeakMap()
+ function cachePhoto(img){
+  if(!img.naturalWidth||maps.has(img))return
+  const canvas=document.createElement('canvas')
+  canvas.width=32
+  canvas.height=40
+  const ctx=canvas.getContext('2d')
+  ctx.drawImage(img,0,0,32,40)
+  try{maps.set(img,ctx.getImageData(0,0,32,40))}
+  catch(error){if(error.name!=='SecurityError')throw error}
  }
- for(const img of [...media,poster])img.addEventListener('load',updateHeader)
- for(const event of ['playing','pause','seeked','loadeddata'])loom.addEventListener(event,updateHeader)
+ function brightness(map,x,y,w,h){
+  const left=Math.max(0,Math.floor((x-w/2)*map.width))
+  const right=Math.min(map.width,Math.ceil((x+w/2)*map.width))
+  const top=Math.max(0,Math.floor((y-h/2)*map.height))
+  const bottom=Math.min(map.height,Math.ceil((y+h/2)*map.height))
+  let total=0
+  for(let row=top;row<bottom;row++)for(let col=left;col<right;col++){
+   const i=(row*map.width+col)*4
+   total+=.213*map.data[i]+.715*map.data[i+1]+.072*map.data[i+2]
+  }
+  return total/((right-left)*(bottom-top))
+ }
+ function navContrast(){
+  const season=campaign.getBoundingClientRect()
+  const pair=hero.getBoundingClientRect()
+  const photos=season.bottom>header.offsetHeight?[]:media.map(el=>[el,el.getBoundingClientRect()])
+  const rects=items.map(item=>item.getBoundingClientRect())
+  items.forEach((item,i)=>{
+   const r=rects[i]
+   if(!r.width)return
+   const x=r.left+r.width/2,y=r.top+r.height/2
+   let light=255
+   if(y<season.bottom&&seasonMap){
+    const width=season.width*frames.length
+    light=brightness(seasonMap,(offset*season.width+x)/width,(y-season.top)/season.height,r.width/width,24/season.height)
+   }else if(y>=pair.top&&y<pair.bottom){
+    const scene=hero.dataset.current
+    if(scene==='satin'||(scene==='cord'&&x<=pair.width/2+1))light=0
+   }else{
+    for(const [el,box] of photos){
+     if(x<box.left||x>=box.right||y<box.top||y>=box.bottom)continue
+     const map=maps.get(el)
+     if(map)light=brightness(map,(x-box.left)/box.width,(y-box.top)/box.height,r.width/box.width,24/box.height)
+     else if(el===loom||el.closest('.story-photos'))light=0
+     break
+    }
+   }
+   // A dead band prevents small brightness changes from toggling the colour.
+   item.classList.toggle('on-dark',light<(item.classList.contains('on-dark')?153:115))
+  })
+ }
+ for(const img of media){
+  if(img===loom)continue
+  cachePhoto(img)
+  img.addEventListener('load',()=>{cachePhoto(img);updateHeader()})
+ }
+ const layout=new ResizeObserver(()=>{if(!$('landing').hidden)navContrast()})
+ items.forEach(item=>layout.observe(item))
  function updateHeader(){
   const home=!$('landing').hidden
   const progress=home?Math.min(1,Math.max(0,scrollY/280)):0
@@ -317,43 +309,18 @@
   header.style.setProperty('--travel',travel)
   const seasonBottom=home?campaign.getBoundingClientRect().bottom:0
   header.classList.toggle('over-season',seasonBottom>0)
-  header.classList.toggle('local-contrast',home&&seasonBottom>0&&!inkWidth&&location.protocol==='file:')
-  if(!home){
-   header.dataset.brandScene=''
-   return
-  }
+  if(!home)return
   const rect=hero.getBoundingClientRect()
   const height=header.offsetHeight
   if(seasonBottom>0){
-   alignInk()
    for(const caption of captions){
     const opacity=Math.min(1,Math.max(0,(caption.getBoundingClientRect().top-height)/60))
     caption.style.opacity=opacity
     caption.style.visibility=opacity?'visible':'hidden'
    }
   }
-  const scene=hero.dataset.current
-  const onPair=rect.top<=height/2&&rect.bottom>height/2
-  header.dataset.brandScene=onPair?scene:''
   hero.classList.toggle('past-title',rect.top+rect.height/2<height)
-  if(seasonBottom>0&&inkWidth){
-   negative.style.maskImage='var(--season-mask)'
-   negative.style.maskSize='var(--season-size)'
-   negative.style.maskRepeat='no-repeat'
-   negative.style.maskMode='luminance'
-   negative.style.clipPath='none'
-   return
-  }
-  if(paintMedia(header.clientWidth,height)){
-   negative.style.clipPath='none'
-   return
-  }
-  negative.style.mask='none'
-  const top=Math.max(0,rect.top)
-  const bottom=Math.max(0,rect.bottom)
-  const edge=scene==='cord'?'50%':'100%'
-  negative.style.clipPath=scene==='lace'||top>=height||bottom===0?'inset(100%)':
-   `polygon(0 ${top}px,${edge} ${top}px,${edge} ${bottom}px,0 ${bottom}px)`
+  navContrast()
  }
  addEventListener('scroll',updateHeader,{passive:true})
  addEventListener('resize',updateHeader)
