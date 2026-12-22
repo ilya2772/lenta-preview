@@ -40,7 +40,8 @@
  // focus outlines, search field and popover exist once, on the real nav.
  function copyInk(){
   const ink=nav.cloneNode(true)
-  ink.querySelectorAll('input,select,.wordmark').forEach(el=>el.remove())
+  ink.querySelector('.wordmark').className='ink-logo'
+  ink.querySelectorAll('input,select,.ink-logo svg').forEach(el=>el.remove())
   ink.querySelectorAll('[id]').forEach(el=>el.removeAttribute('id'))
   for(const control of ink.querySelectorAll('a,button,label')){
    const span=document.createElement('span')
@@ -102,7 +103,9 @@
   }
  }
  function alignInk(){
-  if(inkWidth)copy.style.setProperty('--ink-offset',-offset*inkWidth+'px')
+  if(!inkWidth)return
+  if(header.classList.contains('over-season'))negative.style.maskPosition=(-offset*inkWidth)+'px '+(-scrollY)+'px'
+  copy.style.setProperty('--ink-offset',-offset*inkWidth+'px')
  }
  function prepareInk(){
   const width=campaign.clientWidth,height=campaign.clientHeight
@@ -133,9 +136,12 @@
   inkWidth=width
   copy.style.setProperty('--ink','url('+canvas.toDataURL()+')')
   copy.style.setProperty('--ink-size',width*frames.length+'px '+height+'px')
+  negative.style.setProperty('--season-mask',copy.style.getPropertyValue('--ink'))
+  negative.style.setProperty('--season-size',copy.style.getPropertyValue('--ink-size'))
   copy.classList.add('adaptive')
   measureInk()
   alignInk()
+  updateHeader()
  }
  new ResizeObserver(prepareInk).observe(campaign)
  const inkLayout=new ResizeObserver(measureInk)
@@ -256,6 +262,53 @@
   schedule()
  }
 
+ // Sample only the narrow band behind the fixed navigation. White ink is
+ // masked independently, so controls spanning a photo edge keep both colours.
+ const media=[...document.querySelectorAll('.pair-row img,.story-photos img,#loom')]
+ const poster=new Image()
+ poster.src=loom.poster
+ const sample=document.createElement('canvas')
+ const brush=sample.getContext('2d',{willReadFrequently:true})
+ let refreshVideo,restricted=false
+ function paintMedia(width,height){
+  clearTimeout(refreshVideo)
+  const visible=media.map(el=>[el,el.getBoundingClientRect()])
+   .filter(([,r])=>r.top<height&&r.bottom>0&&r.width)
+  if(!visible.length)return false
+  if(restricted){
+   header.classList.add('local-contrast')
+   return false
+  }
+  sample.width=Math.ceil(width/4)
+  sample.height=Math.ceil(height/4)
+  brush.scale(sample.width/width,sample.height/height)
+  for(const [el,r] of visible){
+   const source=el===loom&&loom.readyState<2?poster:el
+   const w=source.videoWidth||source.naturalWidth,h=source.videoHeight||source.naturalHeight
+   if(!w||!h)continue
+   const scale=Math.max(r.width/w,r.height/h)
+   const sw=r.width/scale,sh=r.height/scale
+   brush.drawImage(source,(w-sw)/2,(h-sh)/2,sw,sh,r.x,r.y,r.width,r.height)
+   if(el===loom&&!loom.paused&&!document.hidden)refreshVideo=setTimeout(updateHeader,100)
+  }
+  try{
+   const pixels=brush.getImageData(0,0,sample.width,sample.height)
+   const data=pixels.data
+   for(let i=0;i<data.length;i+=4){
+    if(.213*data[i]+.715*data[i+1]+.072*data[i+2]>=126)data[i+3]=0
+   }
+   brush.putImageData(pixels,0,0)
+   negative.style.mask='url('+sample.toDataURL()+') 0 0 / 100% 100% no-repeat'
+   return true
+  }catch(error){
+   if(error.name!=='SecurityError')throw error
+   restricted=true
+   header.classList.add('local-contrast')
+  }
+  return false
+ }
+ for(const img of [...media,poster])img.addEventListener('load',updateHeader)
+ for(const event of ['playing','pause','seeked','loadeddata'])loom.addEventListener(event,updateHeader)
  function updateHeader(){
   const home=!$('landing').hidden
   const progress=home?Math.min(1,Math.max(0,scrollY/280)):0
@@ -264,6 +317,7 @@
   header.style.setProperty('--travel',travel)
   const seasonBottom=home?campaign.getBoundingClientRect().bottom:0
   header.classList.toggle('over-season',seasonBottom>0)
+  header.classList.toggle('local-contrast',home&&seasonBottom>0&&!inkWidth&&location.protocol==='file:')
   if(!home){
    header.dataset.brandScene=''
    return
@@ -271,7 +325,7 @@
   const rect=hero.getBoundingClientRect()
   const height=header.offsetHeight
   if(seasonBottom>0){
-   header.style.setProperty('--season-bottom',seasonBottom+'px')
+   alignInk()
    for(const caption of captions){
     const opacity=Math.min(1,Math.max(0,(caption.getBoundingClientRect().top-height)/60))
     caption.style.opacity=opacity
@@ -282,6 +336,19 @@
   const onPair=rect.top<=height/2&&rect.bottom>height/2
   header.dataset.brandScene=onPair?scene:''
   hero.classList.toggle('past-title',rect.top+rect.height/2<height)
+  if(seasonBottom>0&&inkWidth){
+   negative.style.maskImage='var(--season-mask)'
+   negative.style.maskSize='var(--season-size)'
+   negative.style.maskRepeat='no-repeat'
+   negative.style.maskMode='luminance'
+   negative.style.clipPath='none'
+   return
+  }
+  if(paintMedia(header.clientWidth,height)){
+   negative.style.clipPath='none'
+   return
+  }
+  negative.style.mask='none'
   const top=Math.max(0,rect.top)
   const bottom=Math.max(0,rect.bottom)
   const edge=scene==='cord'?'50%':'100%'

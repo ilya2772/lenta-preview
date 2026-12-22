@@ -10,15 +10,6 @@ header{
  color:#090909;
  background:transparent
 }
-header.over-season::before{
- content:"";
- position:absolute;
- inset:0 0 -95%;
- background:linear-gradient(#c0ddfaee,#c0ddfac9 32%,transparent);
- pointer-events:none;
- opacity:min(1,var(--travel) * 3);
- clip-path:inset(0 0 max(0px,100% - var(--season-bottom)))
-}
 .mast{
  position:absolute;
  inset:0;
@@ -29,7 +20,11 @@ header.over-season::before{
  letter-spacing:-.025em;
  white-space:nowrap
 }
-.negative{color:white;pointer-events:none}
+.negative{color:white;pointer-events:none;text-shadow:0 1px 2px #0009}
+header.local-contrast:not(:has(#preferences:not([hidden]),#search:focus)){
+ color:white;
+ mix-blend-mode:difference
+}
 body:has(#landing[hidden]) header{
  background:white;
  border-bottom:1px solid #e6e5e3
@@ -186,7 +181,7 @@ header:has(#currencyButton[aria-expanded=true]) .currency::after{
  max-height:calc(100dvh - var(--head) - 44px);
  overflow:auto
 }
-.mast .wordmark{
+.mast :is(.wordmark,.ink-logo){
  position:absolute;
  left:50%;
  top:50%;
@@ -199,7 +194,7 @@ header:has(#currencyButton[aria-expanded=true]) .currency::after{
  transform:translate(-50%,-50%)
 }
 .wordmark svg{position:absolute;width:78%;left:17%;top:.9em}
-body:has(#landing:not([hidden])) .wordmark{
+body:has(#landing:not([hidden])) :is(.wordmark,.ink-logo){
  font-size:clamp(38px,3.8vw,72px);
  top:calc(50% + (1 - var(--travel)) * .42em);
  transform:translate(-50%,-50%) scale(calc(1 - .52 * var(--travel)))
@@ -244,28 +239,28 @@ body:has(#landing:not([hidden])) .wordmark{
  .mast .find{margin-right:auto}
  .mast .saved-items{order:2}
  .mast .bag{order:3}
- body:has(#landing:not([hidden])) .wordmark{
+ body:has(#landing:not([hidden])) :is(.wordmark,.ink-logo){
   top:calc(50% + (1 - var(--travel)) * 1.51em);
   font-size:clamp(30px,8.5vw,56px)
  }
 }
 @media(max-width:550px){
  header{--edge:14px;--icon:40px}
- .mast .wordmark{font-size:clamp(19px,6vw,28px)}
+ .mast :is(.wordmark,.ink-logo){font-size:clamp(19px,6vw,28px)}
  .mast:has(.requests:not([hidden])) .requests{order:-1}
  .mast:has(.requests:not([hidden])){--icon:min(7.6vw,40px)}
  .mast:has(.requests:not([hidden])) .menu-lines{width:var(--icon)}
  .mast:has(.requests:not([hidden])) .locale:not(.currency){--gap:11.5vw;width:34px}
  .mast:has(.requests:not([hidden])) .locale:not(.currency)::after{display:none}
  .mast:has(.requests:not([hidden])) .menu-lines{order:-2}
- .mast:has(.requests:not([hidden])) .wordmark{font-size:5.6vw}
+ .mast:has(.requests:not([hidden])) :is(.wordmark,.ink-logo){font-size:5.6vw}
 }
 @media(max-width:370px){
  header{--edge:10px;--icon:32px}
  .mast .menu-lines{width:32px}
  .mast .locale{width:40px}
  .mast .locale::after{display:none}
- .mast:has(.requests:not([hidden])) .wordmark{font-size:5.1vw}
+ .mast:has(.requests:not([hidden])) :is(.wordmark,.ink-logo){font-size:5.1vw}
 }
 
 /* Seasonal campaign and material carousel */
@@ -295,13 +290,12 @@ html:has(#landing:not([hidden])){overscroll-behavior-y:none}
  object-fit:cover;
  object-position:65% top
 }
-/* Shade the navigation and controls without washing out the fabric. */
+/* Shade the bottom controls only. */
 #campaign::after{
  content:"";
  position:absolute;
  inset:0;
- background:linear-gradient(to bottom,#fff9,transparent 16%),
-  linear-gradient(to top,#041739a8,transparent 17%);
+ background:linear-gradient(to top,#041739a8,transparent 17%);
  z-index:-1
 }
 @media(forced-colors:none){
@@ -361,7 +355,7 @@ html:has(#landing:not([hidden])){overscroll-behavior-y:none}
  #campaign{align-items:flex-end;padding:0 6vw max(84px,11svh);color:white}
  .season-photos img{object-position:69% center}
  #campaign::after{
-  background:linear-gradient(#fffd,transparent 23%,transparent 78%,#041739db);
+  background:linear-gradient(transparent 78%,#041739db);
   z-index:-1
  }
  #landing #season{font-size:clamp(52px,12vw,94px)}
@@ -500,7 +494,7 @@ html:has(#landing:not([hidden])){overscroll-behavior-y:none}
 :is(#rotateSeason,#rotatePairs) svg{width:16px;fill:none;stroke:currentColor;stroke-width:1.75}
 :is(#rotateSeason,#rotatePairs):not(.paused) path:last-child,:is(#rotateSeason,#rotatePairs).paused path:first-child{display:none}
 #hero[data-current=cord] #rotatePairs{color:#090909}
-header[data-brand-scene=satin] .wordmark{color:white}
+header[data-brand-scene=satin] :is(.wordmark,.ink-logo){color:white}
 header[data-brand-scene=cord] .wordmark,
 #hero[data-current=cord] .pair-picker button:nth-child(2){
  color:white;
@@ -630,7 +624,7 @@ footer span{font-size:13px}
  .pair-row img{width:70%}
  .pair-row{font-size:clamp(16px,3.8vw,22px)}
  #factory{display:block}
- .story{padding:32px var(--pad) 38px;background:#d9b8b8}
+ .story{position:static;padding:32px var(--pad) 38px;background:#d9b8b8}
  .story p{font-size:17px;margin:1em 0 1.4em}
  .story-photos{padding:32px 0}
  .story-photos figure+figure{margin-top:38px}
